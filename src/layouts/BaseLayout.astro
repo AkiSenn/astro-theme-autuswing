@@ -127,6 +127,9 @@ const background = theme.backgrounds.length
     <a class="skip-link" href="#main">
       {t('skip')}
     </a>
+    {isArticle && theme.reading.progress !== false && (
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+    )}
     {!useReadingRail && (
       <DesktopSidebar path={path} title={post?.title} headings={showContents ? headings : []} />
     )}

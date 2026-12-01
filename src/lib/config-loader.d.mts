@@ -114,6 +114,7 @@ export interface ThemeConfig {
   };
   reading: {
     toc: boolean;
+    progress?: boolean;
     words_per_minute: number;
     related: boolean;
   };
@@ -222,6 +223,7 @@ export interface ThemeConfig {
   analytics: {
     google_analytics: string;
     baidu_tongji: string;
+    cloudflare_analytics?: string;
   };
   assets: {
     cdn: string;

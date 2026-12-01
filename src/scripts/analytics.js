@@ -22,6 +22,12 @@ const config = client();
           window._hmt = window._hmt || [];
           script('https://hm.baidu.com/hm.js?' + analytics.baidu_tongji).catch(() => {});
         }
+        if (/^[a-f\d]{32}$/i.test(analytics.cloudflare_analytics || '')) {
+          script('https://static.cloudflareinsights.com/beacon.min.js', {
+            defer: '',
+            'data-cf-beacon': JSON.stringify({ token: analytics.cloudflare_analytics }),
+          }).catch(() => {});
+        }
       });
     if (document.prerendering)
       document.addEventListener('prerenderingchange', start, { once: true });

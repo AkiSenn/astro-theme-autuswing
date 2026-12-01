@@ -90,6 +90,7 @@ seo:
 # 阅读辅助 / Reading experience
 reading:
   toc: true                 # 启用文章目录 / Enable Table of Contents
+  progress: true            # 文章顶部 2px 阅读进度条 / Subtle 2px reading progress bar
   words_per_minute: 250     # 阅读时长估算字速 / Reading speed (WPM)
   related: false            # 文末相关文章推荐 / Related posts section
 
@@ -200,6 +201,7 @@ math:
 analytics:
   google_analytics: ""      # GA4 ID (e.g. "G-XXXXXXXXXX")
   baidu_tongji: ""          # 百度统计 ID / Baidu Tongji ID
+  cloudflare_analytics: ""  # Cloudflare Web Analytics 令牌 (32 位 hex) / CF beacon token
 
 # 静态资源与 CDN / Assets & CDN
 assets:

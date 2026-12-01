@@ -151,6 +151,9 @@ html[data-appearance-transition] #main {
 .rail-tooltip {
   transition: opacity var(--motion-fast) var(--motion-ease);
 }
+.reading-progress {
+  transition: opacity var(--motion-fast) var(--motion-ease);
+}
 .reading-sidebar[aria-hidden='true'] {
   pointer-events: none;
 }

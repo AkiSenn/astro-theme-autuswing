@@ -261,6 +261,11 @@ html[data-theme='dark'] .prose .astro-code {
 html[data-theme='dark'] .prose .astro-code span {
   color: var(--shiki-dark);
 }
+/* Shiki github-dark comments (#6A737D) fall below 4.5:1 contrast on #24292E. */
+html[data-theme='dark'] .prose .astro-code span[style*='--shiki-dark:#6A737D'],
+html[data-theme='dark'] .prose .astro-code span[style*='--shiki-dark:#6a737d'] {
+  color: var(--code-muted);
+}
 .prose pre code {
   counter-reset: line;
   display: block;
@@ -628,9 +633,13 @@ html[data-theme='dark'] .prose .astro-code span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--code-muted);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--code-border);
+  color: var(--code-text);
+  opacity: 0.86;
   font-family: var(--font-code);
   font-size: 12px;
+  font-weight: 500;
 }
 .prose pre .code-line-highlight {
   background: var(--green-soft);

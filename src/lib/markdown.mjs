@@ -219,6 +219,37 @@ export function compatibleHtml({
             children: [node],
           };
         }
+        if (node.tagName === 'p' && parent && parent.tagName !== 'figure') {
+          const meaningful = (node.children || []).filter(
+            (child) => !(child.type === 'text' && !child.value.trim()),
+          );
+          if (
+            meaningful.length === 1 &&
+            meaningful[0].type === 'element' &&
+            meaningful[0].tagName === 'img'
+          ) {
+            const imgNode = meaningful[0];
+            const caption =
+              typeof imgNode.properties?.title === 'string' ? imgNode.properties.title.trim() : '';
+            if (caption) {
+              delete imgNode.properties.title;
+              parent.children[index] = {
+                type: 'element',
+                tagName: 'figure',
+                properties: {},
+                children: [
+                  imgNode,
+                  {
+                    type: 'element',
+                    tagName: 'figcaption',
+                    properties: {},
+                    children: [{ type: 'text', value: caption }],
+                  },
+                ],
+              };
+            }
+          }
+        }
         protectedText ||=
           /^(pre|code|kbd|samp|script|style|textarea|svg|math)$/.test(node.tagName) ||
           (node.properties.className || []).some((x) => /^math-(inline|display)$/.test(x));

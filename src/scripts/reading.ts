@@ -16,6 +16,7 @@ export function initReading() {
   const back = document.querySelector<HTMLButtonElement>('.back-top'),
     tools = document.querySelector<HTMLElement>('.floating-tools'),
     contentsButton = tools?.querySelector<HTMLElement>('.goto-toc'),
+    progressBar = document.querySelector<HTMLElement>('.reading-progress'),
     panes = ['.reading-sidebar-scroll', '.desktop-contents', '.contents-dialog']
       .map((selector) => document.querySelector<HTMLElement>(selector))
       .filter((node): node is HTMLElement => !!node),
@@ -66,6 +67,10 @@ export function initReading() {
     cancelFrames();
     active = null;
     clearHighlight();
+    if (progressBar) {
+      progressBar.classList.remove('visible');
+      progressBar.style.removeProperty('--reading-progress');
+    }
     if (disposeReading === cleanup) disposeReading = undefined;
   }
   disposeReading = cleanup;
@@ -154,6 +159,11 @@ export function initReading() {
       );
       if (groups.size) follow();
     }
+    if (progressBar) {
+      const ratio = maximumScroll > 0 ? Math.min(1, Math.max(0, y / maximumScroll)) : 0;
+      progressBar.style.setProperty('--reading-progress', ratio.toFixed(4));
+      progressBar.classList.toggle('visible', y > 40 && maximumScroll > 120);
+    }
     updateTools(y);
   }
   function schedule() {
@@ -184,7 +194,7 @@ export function initReading() {
     invalidate();
     follow();
   });
-  if (groups.size) {
+  if (groups.size || progressBar) {
     if (contentRoot && 'ResizeObserver' in window) {
       observer = new ResizeObserver(invalidate);
       observer.observe(contentRoot);
