@@ -314,3 +314,83 @@ dialog::backdrop {
 .rail-tooltip.visible {
   opacity: 1;
 }
+.shortcuts-dialog {
+  width: min(440px, calc(100vw - 28px));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+}
+.shortcuts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+.shortcuts-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+.shortcuts-close {
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 22px;
+}
+.shortcuts-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  display: grid;
+  gap: 2px;
+}
+.shortcuts-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  font-size: 13px;
+}
+.shortcuts-list li:last-child {
+  border-bottom: 0;
+}
+.shortcuts-desc {
+  color: var(--text);
+}
+.shortcuts-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+.shortcuts-keys kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+.shortcuts-sep {
+  font-size: 11px;
+  color: var(--muted);
+}
+.shortcuts-footer {
+  padding: 10px var(--space-5);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}

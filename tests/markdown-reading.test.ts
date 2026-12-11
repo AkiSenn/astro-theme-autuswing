@@ -50,3 +50,34 @@ test('code metadata cannot inject markup or contaminate copied source', async ()
   assert.equal($('img-onerror').length, 0);
   assert.equal($('code').text(), 'const x = 1;');
 });
+
+test('standalone Markdown images with title promote to figure/figcaption while plain images stay img', async () => {
+  const renderer = await markdownProcessor().createRenderer({ syntaxHighlight: 'shiki' });
+  const { code } = await renderer.render(
+    '![Plain alt](/img/placeholder.svg)\n\n![Captioned alt](/img/placeholder.svg "Figure 1: Caption")',
+  );
+  const $ = load(code);
+  assert.equal($('figure').length, 1);
+  assert.equal($('figure figcaption').text(), 'Figure 1: Caption');
+  assert.equal($('figure img').attr('alt'), 'Captioned alt');
+  assert.equal($('figure img').attr('title'), undefined);
+  assert.equal($('p > img[alt="Plain alt"]').length, 1);
+});
+
+test('GitHub alert syntax renders semantic admonitions with icons, kinds, and optional custom titles', async () => {
+  const renderer = await markdownProcessor().createRenderer({ syntaxHighlight: 'shiki' });
+  const { code } = await renderer.render(
+    '> [!TIP] Quick Tip\n> Use `npm run dev` for live preview.\n\n> [!WARNING]\n> Verify production domain before deploying.\n\n> Regular quote stays plain.',
+  );
+  const $ = load(code);
+  const tip = $('blockquote.admonition[data-kind="tip"]');
+  assert.equal(tip.length, 1);
+  assert.equal(tip.find('.admonition-title').text().trim(), 'Quick Tip');
+  assert.equal(tip.find('.admonition-icon').length, 1);
+  assert.ok(tip.text().includes('npm run dev'));
+
+  const warning = $('blockquote.admonition[data-kind="warning"]');
+  assert.equal(warning.length, 1);
+  assert.ok(['Warning', '注意'].includes(warning.find('.admonition-title').text().trim()));
+  assert.equal($('blockquote:not(.admonition)').length, 1);
+});

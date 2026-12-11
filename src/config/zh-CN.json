@@ -96,5 +96,18 @@
   "preview_image": "预览图片",
   "article_image": "文章配图",
   "series": "系列文章",
-  "series_progress": "第 {current} / {total} 篇"
+  "series_progress": "第 {current} / {total} 篇",
+  "wrap_code": "换行",
+  "shortcuts_title": "键盘快捷键",
+  "shortcuts_help": "显示 / 隐藏快捷键列表",
+  "shortcuts_search": "打开站内搜索",
+  "shortcuts_theme": "切换浅色 / 深色 / 跟随系统",
+  "shortcuts_toc": "收起 / 展开文章目录",
+  "shortcuts_go_home": "前往首页",
+  "shortcuts_go_archives": "前往归档",
+  "shortcuts_go_tags": "前往标签",
+  "shortcuts_go_now": "前往近况",
+  "shortcuts_go_moments": "前往碎碎念",
+  "shortcuts_close": "关闭弹窗",
+  "shortcuts_hint": "任意非输入状态下按 ? 可随时呼出"
 }

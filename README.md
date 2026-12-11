@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="package.json"><img src="docs/assets/badge-version.svg" alt="Version 0.2.1"></a>
+  <a href="package.json"><img src="docs/assets/badge-version.svg" alt="Version 0.2.2"></a>
   <a href="https://astro.build/"><img src="docs/assets/badge-astro.svg" alt="Astro 7.4.0"></a>
   <a href="package.json"><img src="docs/assets/badge-node.svg" alt="Node.js >= 22.22.0"></a>
 </p>
@@ -21,9 +21,23 @@
 </p>
 
 <p align="center">
-  <a href="https://demo.akisenn.com/">在线演示站</a> ·
+  <a href="https://demo.akisenn.com/">在线演示站（含实时外观试玩）</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#配置文件一览">配置文件</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/AkiSenn/astro-theme-autuswing/generate"><img src="docs/assets/deploy-template.svg" alt="Use this template"></a>
+  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/AkiSenn/astro-theme-autuswing"><img src="docs/assets/deploy-cloudflare.svg" alt="Deploy on Cloudflare Workers"></a>
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAkiSenn%2Fastro-theme-autuswing&env=SITE_ENV&envDescription=Set%20SITE_ENV%3Dproduction%20for%20live%20indexing"><img src="docs/assets/deploy-vercel.svg" alt="Deploy with Vercel"></a>
+  <a href="https://app.netlify.com/start/deploy?repository=https://github.com/AkiSenn/astro-theme-autuswing"><img src="docs/assets/deploy-netlify.svg" alt="Deploy to Netlify"></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase-dark.png">
+    <img src="docs/assets/showcase-light.png" width="880" alt="Autuswing 多端实机效果展示：桌面首页、文章双栏阅读与移动端自适应布局">
+  </picture>
 </p>
 
 ---
@@ -36,7 +50,8 @@
 
 - **外观与布局**：浅色 / 深色 / 跟随系统，支持自定义主色、字体栈、圆角，以及 `classic` / `editorial` / `compact` / `custom` 四种布局预设。
 - **三端阅读体验**：桌面首页完整侧栏、文章页迷你导航 + 独立停靠目录、平板与移动端自适应导航，尊重 `prefers-reduced-motion`。
-- **写作与内容**：`content/posts/` 写文章、`content/pages/` 写独立页（如 `about.md`），提供 `new-post` 短编号模板、草稿隔离、`dev:drafts` 本地草稿预览和系列文章章节导航。
+- **写作与内容**：`content/posts/` 写文章、`content/pages/` 写独立页（如 `about.md`），提供 `new-post` 短编号模板、草稿隔离、`dev:drafts` 本地草稿预览、GitHub 风格语义提示框（`[!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]`）、图片自动图注、代码块一键换行与系列文章章节导航。
+- **快捷键与阅读辅助**：内置 2px 阅读进度条、按 `?` 呼出键盘快捷键速查（`/` 搜索、`t` 切换日夜、`[` 折叠目录、`g h/a/t` 快速跳转）。
 - **数学公式**：构建时 KaTeX 渲染，自动检测含公式页面，仅在需要时引入本地样式与字体。
 - **搜索与订阅**：按需加载的静态全文搜索（`/search.json`）、RSS（`/rss.xml`）、Atom（`/atom.xml`）、Sitemap、构建时文章专属 OG 分享卡片（`/og/<id>.png`）、JSON-LD 与可选自定义 301 重定向。
 - **评论与扩展**：内置 Giscus、Utterances、Disqus、Waline、Twikoo、Valine 六种评论适配器，以及可选 Vercount 访问计数与 GA / 百度统计 / Cloudflare Web Analytics（预览构建自动隔离）。

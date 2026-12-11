@@ -96,5 +96,18 @@
   "preview_image": "Preview image",
   "article_image": "Article image",
   "series": "Series",
-  "series_progress": "Part {current} of {total}"
+  "series_progress": "Part {current} of {total}",
+  "wrap_code": "Wrap",
+  "shortcuts_title": "Keyboard shortcuts",
+  "shortcuts_help": "Toggle shortcuts cheatsheet",
+  "shortcuts_search": "Open site search",
+  "shortcuts_theme": "Cycle light / dark / system mode",
+  "shortcuts_toc": "Toggle article contents",
+  "shortcuts_go_home": "Go to home",
+  "shortcuts_go_archives": "Go to archives",
+  "shortcuts_go_tags": "Go to tags",
+  "shortcuts_go_now": "Go to Now",
+  "shortcuts_go_moments": "Go to Moments",
+  "shortcuts_close": "Close dialog",
+  "shortcuts_hint": "Press ? anywhere outside text inputs to toggle"
 }

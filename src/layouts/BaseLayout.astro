@@ -28,6 +28,7 @@ import ArticleContents from '../components/ArticleContents.astro';
 import ReadingSidebar from '../components/ReadingSidebar.astro';
 import Footer from '../components/Footer.astro';
 import Search from '../components/Search.astro';
+import ShortcutsDialog from '../components/ShortcutsDialog.astro';
 import Glyph from '../components/Glyph.astro';
 import appearance from '../scripts/appearance-init.js?raw';
 import pageEntry from '../scripts/page-entry-init.js?raw';
@@ -169,6 +170,7 @@ const background = theme.backgrounds.length
       </button>
     </div>
     {theme.search.enable && <Search />}
+    <ShortcutsDialog hasContents={showContents} />
     <dialog class="image-dialog" aria-label={t('image')}>
       <button class="image-close icon-button" type="button" aria-label={t('close')}>
         ×

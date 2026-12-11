@@ -7,6 +7,7 @@ import { initPwa } from './pwa';
 import { initDialogs } from './dialogs';
 import { initBrand } from './brand';
 import { initPageExit } from './page-exit';
+import { initShortcuts } from './shortcuts';
 import { isLiveSite } from './helpers';
 for (const init of [
   initAppearance,
@@ -17,6 +18,7 @@ for (const init of [
   initMedia,
   initBrand,
   initPageExit,
+  initShortcuts,
   initPwa,
 ]) {
   try {

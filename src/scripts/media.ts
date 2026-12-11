@@ -41,6 +41,18 @@ export function initMedia() {
       toolbar.append(filename);
     }
     wrapper.append(toolbar, block);
+    const actions = document.createElement('div');
+    actions.className = 'code-actions';
+    const wrapButton = document.createElement('button');
+    wrapButton.type = 'button';
+    wrapButton.className = 'wrap-code';
+    wrapButton.textContent = config.labels.wrap_code || '换行';
+    wrapButton.setAttribute('aria-pressed', 'false');
+    wrapButton.setAttribute('aria-label', `${config.labels.wrap_code || '换行'} (${language})`);
+    listen(wrapButton, 'click', () => {
+      const wrapped = wrapper.classList.toggle('is-wrapped');
+      wrapButton.setAttribute('aria-pressed', String(wrapped));
+    });
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'copy-code';
@@ -54,7 +66,8 @@ export function initMedia() {
         toast(config.labels.shareError);
       }
     });
-    toolbar.append(button);
+    actions.append(wrapButton, button);
+    toolbar.append(actions);
   });
   document.querySelectorAll<HTMLElement>('.prose :is(h2,h3,h4,h5,h6)[id]').forEach((heading) => {
     if (heading.querySelector(':scope > .heading-link-slot')) return;

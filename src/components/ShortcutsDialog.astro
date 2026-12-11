@@ -1,0 +1,53 @@
+---
+import { translate } from '../lib/i18n';
+import { navigation, theme } from '../site.config';
+interface Props {
+  hasContents?: boolean;
+}
+const { hasContents = false } = Astro.props;
+const t = translate();
+const hasNow = navigation.some((item) => item.matchPath === '/now/');
+const hasMoments = navigation.some((item) => item.matchPath === '/moments/');
+const rows: Array<{ keys: string[]; label: string }> = [
+  { keys: ['?'], label: t('shortcuts_help') },
+  ...(theme.search.enable && theme.search.shortcut
+    ? [{ keys: ['/', 'Ctrl K'], label: t('shortcuts_search') }]
+    : []),
+  ...(theme.appearance.theme_switch ? [{ keys: ['t'], label: t('shortcuts_theme') }] : []),
+  ...(hasContents ? [{ keys: ['['], label: t('shortcuts_toc') }] : []),
+  { keys: ['g', 'h'], label: t('shortcuts_go_home') },
+  { keys: ['g', 'a'], label: t('shortcuts_go_archives') },
+  { keys: ['g', 't'], label: t('shortcuts_go_tags') },
+  ...(hasNow ? [{ keys: ['g', 'n'], label: t('shortcuts_go_now') }] : []),
+  ...(hasMoments ? [{ keys: ['g', 'm'], label: t('shortcuts_go_moments') }] : []),
+  { keys: ['Esc'], label: t('shortcuts_close') },
+];
+---
+
+<dialog class="shortcuts-dialog" aria-labelledby="shortcuts-title">
+  <div class="shortcuts-header">
+    <h2 id="shortcuts-title">{t('shortcuts_title')}</h2>
+    <button class="shortcuts-close icon-button" type="button" aria-label={t('close')}>
+      ×
+    </button>
+  </div>
+  <ul class="shortcuts-list">
+    {rows.map((row) => (
+      <li>
+        <span class="shortcuts-desc">{row.label}</span>
+        <span class="shortcuts-keys">
+          {row.keys.map((key, idx) => (
+            <>
+              {idx > 0 && row.keys.length === 2 && row.keys[0] === 'g' && (
+                <span class="shortcuts-sep">then</span>
+              )}
+              {idx > 0 && row.keys[0] !== 'g' && <span class="shortcuts-sep">/</span>}
+              <kbd>{key}</kbd>
+            </>
+          ))}
+        </span>
+      </li>
+    ))}
+  </ul>
+  <footer class="shortcuts-footer">{t('shortcuts_hint')}</footer>
+</dialog>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="32" viewBox="0 0 168 32" role="img" aria-label="Use this template">
+  <rect width="168" height="32" rx="8" fill="#355844"/>
+  <rect x="0.5" y="0.5" width="167" height="31" rx="7.5" fill="none" stroke="#4d755e"/>
+  <g transform="translate(14 9)" fill="none" stroke="#f5f8f4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="2" width="10" height="10" rx="2"/>
+    <path d="M7 5v4M5 7h4"/>
+  </g>
+  <text x="96" y="20.5" text-anchor="middle" font-family="Segoe UI, PingFang SC, system-ui, sans-serif" font-size="13" font-weight="600" fill="#f5f8f4">Use this template</text>
+</svg>

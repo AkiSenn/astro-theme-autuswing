@@ -463,7 +463,15 @@ html[data-theme='dark'] .prose .astro-code span[style*='--shiki-dark:#6a737d'] {
   white-space: nowrap;
   color: var(--code-muted);
 }
-.code-toolbar .copy-code {
+.code-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex: none;
+}
+.code-toolbar .copy-code,
+.code-toolbar .wrap-code {
   position: static;
   min-height: 44px;
   padding: var(--space-2) 10px;
@@ -474,9 +482,30 @@ html[data-theme='dark'] .prose .astro-code span[style*='--shiki-dark:#6a737d'] {
   color: var(--code-muted);
   flex: none;
 }
-.code-toolbar .copy-code:hover {
+.code-toolbar .copy-code:hover,
+.code-toolbar .wrap-code:hover {
   background: var(--green-soft);
   color: var(--text);
+}
+.code-toolbar .wrap-code[aria-pressed='true'] {
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 600;
+}
+.prose .code-block.is-wrapped pre {
+  white-space: pre-wrap;
+  overflow-x: hidden;
+}
+.prose .code-block.is-wrapped pre code {
+  min-width: 0;
+}
+.prose .code-block.is-wrapped pre .line {
+  display: block;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: 4.5ch;
+  text-indent: -4.5ch;
 }
 .prose pre .line::before {
   opacity: 1;
@@ -693,7 +722,73 @@ html[data-theme='dark'] .prose .astro-code span[style*='--shiki-dark:#6a737d'] {
   font-size: 15px;
 }
 .prose .admonition {
-  border-radius: 0;
+  --callout-accent: var(--green);
+  --callout-bg: var(--green-soft);
+  margin: 1.6em 0;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in srgb, var(--callout-accent) 22%, var(--line));
+  border-left: 3.5px solid var(--callout-accent);
+  border-radius: var(--radius-panel);
+  background: var(--callout-bg);
+  color: var(--text);
+}
+.prose .admonition[data-kind='note'] {
+  --callout-accent: #3b6998;
+  --callout-bg: #eef4fa;
+}
+.prose .admonition[data-kind='tip'] {
+  --callout-accent: var(--green);
+  --callout-bg: var(--green-soft);
+}
+.prose .admonition[data-kind='important'] {
+  --callout-accent: #6c588d;
+  --callout-bg: #f3eff9;
+}
+.prose .admonition[data-kind='warning'] {
+  --callout-accent: #a66c1a;
+  --callout-bg: #faf4e6;
+}
+.prose .admonition[data-kind='caution'] {
+  --callout-accent: #b4433b;
+  --callout-bg: #fbf0ee;
+}
+:root[data-theme='dark'] .prose .admonition[data-kind='note'] {
+  --callout-accent: #7fb2e6;
+  --callout-bg: #1c2936;
+}
+:root[data-theme='dark'] .prose .admonition[data-kind='tip'] {
+  --callout-accent: var(--green);
+  --callout-bg: var(--green-soft);
+}
+:root[data-theme='dark'] .prose .admonition[data-kind='important'] {
+  --callout-accent: #bba5e0;
+  --callout-bg: #272136;
+}
+:root[data-theme='dark'] .prose .admonition[data-kind='warning'] {
+  --callout-accent: #e5b865;
+  --callout-bg: #2e2619;
+}
+:root[data-theme='dark'] .prose .admonition[data-kind='caution'] {
+  --callout-accent: #e88981;
+  --callout-bg: #331f1e;
+}
+.prose .admonition-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--callout-accent);
+}
+.prose .admonition-icon {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.prose .admonition > :last-child {
+  margin-bottom: 0;
 }
 .prose .footnotes {
   font-size: 0.9em;

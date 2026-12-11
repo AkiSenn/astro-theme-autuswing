@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="package.json"><img src="docs/assets/badge-version.svg" alt="Version 0.2.1"></a>
+  <a href="package.json"><img src="docs/assets/badge-version.svg" alt="Version 0.2.2"></a>
   <a href="https://astro.build/"><img src="docs/assets/badge-astro.svg" alt="Astro 7.4.0"></a>
   <a href="package.json"><img src="docs/assets/badge-node.svg" alt="Node.js >= 22.22.0"></a>
 </p>
@@ -21,9 +21,23 @@
 </p>
 
 <p align="center">
-  <a href="https://demo.akisenn.com/">Live Demo</a> ·
+  <a href="https://demo.akisenn.com/">Live Demo (with Theme Playground)</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#configuration">Configuration</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/AkiSenn/astro-theme-autuswing/generate"><img src="docs/assets/deploy-template.svg" alt="Use this template"></a>
+  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/AkiSenn/astro-theme-autuswing"><img src="docs/assets/deploy-cloudflare.svg" alt="Deploy on Cloudflare Workers"></a>
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAkiSenn%2Fastro-theme-autuswing&env=SITE_ENV&envDescription=Set%20SITE_ENV%3Dproduction%20for%20live%20indexing"><img src="docs/assets/deploy-vercel.svg" alt="Deploy with Vercel"></a>
+  <a href="https://app.netlify.com/start/deploy?repository=https://github.com/AkiSenn/astro-theme-autuswing"><img src="docs/assets/deploy-netlify.svg" alt="Deploy to Netlify"></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase-dark.png">
+    <img src="docs/assets/showcase-light.png" width="880" alt="Autuswing multi-device preview: desktop home, article reading layout with docked TOC, and mobile view">
+  </picture>
 </p>
 
 ---
@@ -34,7 +48,8 @@
 
 - **Appearance & Layouts**: Light / dark / system themes, custom accents, font stacks, border radius, and `classic` / `editorial` / `compact` / `custom` layout presets.
 - **Responsive Reading**: Full desktop sidebar on listings, compact reading rail + docked TOC on articles, adaptive tablet and mobile navigation, and full `prefers-reduced-motion` support.
-- **Authoring Workflow**: Write posts in `content/posts/` and standalone pages in `content/pages/` (`about.md`), with `new-post` templates, draft isolation, `dev:drafts` preview, and article series navigation.
+- **Authoring Workflow**: Write posts in `content/posts/` and standalone pages in `content/pages/` (`about.md`), with `new-post` templates, draft isolation, `dev:drafts` preview, GitHub-style semantic Callouts (`[!NOTE/TIP/IMPORTANT/WARNING/CAUTION]`), automatic image captions, code-block line wrap toggle, and article series navigation.
+- **Keyboard & Reading UX**: 2px top reading progress bar and `?` keyboard shortcuts cheatsheet (`/` search, `t` cycle theme, `[` toggle TOC, `g h/a/t` quick navigation).
 - **Build-Time Math**: Automatic KaTeX rendering with zero client JS and on-demand local math CSS/fonts.
 - **Search, Feeds & SEO**: On-demand `/search.json`, RSS (`/rss.xml`), Atom (`/atom.xml`), Sitemap, build-time per-article Open Graph cards (`/og/<id>.png`), JSON-LD, and optional 301 redirects.
 - **Comments & Integrations**: Built-in adapters for Giscus, Utterances, Disqus, Waline, Twikoo, and Valine, plus optional visit counters and GA / Baidu / Cloudflare Web Analytics (automatically isolated in preview builds).
