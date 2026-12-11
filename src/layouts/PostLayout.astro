@@ -3,7 +3,8 @@ import { mountPath, mountReference } from '../lib/deployment.mjs';
 import { translate } from '../lib/i18n';
 const t = translate();
 import BaseLayout from './BaseLayout.astro';
-import { posts, type Post, isIndexable, seriesGroup } from '../lib/content';
+import { posts, type Post, seriesGroup } from '../lib/content';
+import { relatedPosts } from '../lib/related';
 import { absolute } from '../lib/urls';
 import { formatDate } from '../lib/dates';
 import { cardUpdated } from '../lib/card-updated';
@@ -36,16 +37,12 @@ const networks: Record<string, string> = {
   qq: `https://connect.qq.com/widget/shareqq/index.html?url=${encodeURIComponent(absolute(post.path))}&title=${encodeURIComponent(post.title)}`,
 };
 const related = theme.reading.related
-  ? all
-      .filter(
-        (p) =>
-          p !== post &&
-          isIndexable(p) &&
-          (!theme.article.post_nav || ![previous?.path, next?.path].includes(p.path)),
-      )
-      .map((p) => ({ p, score: p.tags.filter((t) => post.tags.includes(t)).length }))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 3)
+  ? relatedPosts(all, post, {
+      limit: 4,
+      excludePaths: theme.article.post_nav
+        ? [previous?.path, next?.path].filter((p): p is string => Boolean(p))
+        : [],
+    })
   : [];
 const series = seriesGroup(all, post);
 ---
@@ -220,11 +217,23 @@ const series = seriesGroup(all, post);
         </nav>
       )}
       {related.length > 0 && (
-        <section class="related">
-          <h2>{t('related')}</h2>
-          {related.map(({ p }) => (
-            <a href={mountPath(p.path)}>{p.title} ↗</a>
-          ))}
+        <section class="related" aria-labelledby="related-heading">
+          <h2 id="related-heading">{t('related')}</h2>
+          <div class="related-grid">
+            {related.map((item) => (
+              <a class="related-card" href={mountPath(item.path)}>
+                <div class="related-meta">
+                  {item.categories[0] && <span class="related-cat">{item.categories[0]}</span>}
+                  <time datetime={item.date}>{item.dateLabel}</time>
+                  <span>
+                    {item.minutes} {t('minutes')}
+                  </span>
+                </div>
+                <strong>{item.title}</strong>
+                {item.excerpt && <p>{item.excerpt}</p>}
+              </a>
+            ))}
+          </div>
         </section>
       )}
       <Comments post={post} />

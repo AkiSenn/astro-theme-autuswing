@@ -10,6 +10,7 @@ export async function GET() {
     title: site.title,
     description: site.description,
     site: absolute('/'),
+    stylesheet: mountPath('/feed.xsl'),
     xmlns: { dc: 'http://purl.org/dc/elements/1.1/', ...(mounted ? { atom: 'http://www.w3.org/2005/Atom' } : {}) },
     items: (await feedPosts()).map((p) => ({
       title: p.title,

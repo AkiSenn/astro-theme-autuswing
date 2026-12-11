@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="package.json"><img src="docs/assets/badge-version.svg" alt="Version 0.2.2"></a>
+  <a href="package.json"><img src="docs/assets/badge-version.svg" alt="Version 0.2.3"></a>
   <a href="https://astro.build/"><img src="docs/assets/badge-astro.svg" alt="Astro 7.4.0"></a>
   <a href="package.json"><img src="docs/assets/badge-node.svg" alt="Node.js >= 22.22.0"></a>
 </p>
@@ -49,9 +49,9 @@
 - **Appearance & Layouts**: Light / dark / system themes, custom accents, font stacks, border radius, and `classic` / `editorial` / `compact` / `custom` layout presets.
 - **Responsive Reading**: Full desktop sidebar on listings, compact reading rail + docked TOC on articles, adaptive tablet and mobile navigation, and full `prefers-reduced-motion` support.
 - **Authoring Workflow**: Write posts in `content/posts/` and standalone pages in `content/pages/` (`about.md`), with `new-post` templates, draft isolation, `dev:drafts` preview, GitHub-style semantic Callouts (`[!NOTE/TIP/IMPORTANT/WARNING/CAUTION]`), automatic image captions, code-block line wrap toggle, and article series navigation.
-- **Keyboard & Reading UX**: 2px top reading progress bar and `?` keyboard shortcuts cheatsheet (`/` search, `t` cycle theme, `[` toggle TOC, `g h/a/t` quick navigation).
+- **Keyboard & Reading UX**: 2px top reading progress bar, `?` keyboard shortcuts cheatsheet (`/` search, `t` cycle theme, `[` toggle TOC, `g h/a/t` quick navigation), gallery image lightbox (`← / →` browse, captions, 1:1 zoom), and weighted related-post recommendation cards.
 - **Build-Time Math**: Automatic KaTeX rendering with zero client JS and on-demand local math CSS/fonts.
-- **Search, Feeds & SEO**: On-demand `/search.json`, RSS (`/rss.xml`), Atom (`/atom.xml`), Sitemap, build-time per-article Open Graph cards (`/og/<id>.png`), JSON-LD, and optional 301 redirects.
+- **Search, Feeds & SEO**: On-demand `/search.json`, browser-styled XSLT RSS (`/rss.xml`) & Atom (`/atom.xml`) feeds, Sitemap, build-time per-article Open Graph cards (`/og/<id>.png`), JSON-LD, and optional 301 redirects.
 - **Comments & Integrations**: Built-in adapters for Giscus, Utterances, Disqus, Waline, Twikoo, and Valine, plus optional visit counters and GA / Baidu / Cloudflare Web Analytics (automatically isolated in preview builds).
 - **Bilingual YAML Config**: Clean YAML config files with Chinese & English inline comments for every option.
 

@@ -95,7 +95,7 @@ reading:
   toc: true                 # 启用文章目录 / Enable Table of Contents
   progress: true            # 文章顶部 2px 阅读进度条 / Subtle 2px reading progress bar
   words_per_minute: 250     # 阅读时长估算字速 / Reading speed (WPM)
-  related: false            # 文末相关文章推荐 / Related posts section
+  related: true             # 文末相关文章推荐 / Related posts section
 
 # 文章页与摘要选项 / Article options
 article:

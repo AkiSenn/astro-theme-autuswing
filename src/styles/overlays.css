@@ -148,22 +148,129 @@ dialog::backdrop {
   background: transparent;
   border: 0;
   box-shadow: none;
-  width: fit-content;
+  width: min(94vw, 1180px);
   max-width: 94vw;
+  max-height: 94vh;
+  max-height: 94dvh;
   overflow: visible;
+  padding: 0;
 }
-.image-dialog > img {
+.image-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.image-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: 82vh;
+  max-height: 82dvh;
+  overflow: auto;
+}
+.image-stage > img {
   object-fit: contain;
   display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  max-height: 80dvh;
   border-radius: var(--radius-control);
+  box-shadow: var(--shadow);
+  cursor: zoom-in;
+  margin: 0;
 }
-.image-close {
-  position: absolute;
-  right: 5px;
-  top: 5px;
+.image-dialog.is-zoomed .image-stage {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.image-dialog.is-zoomed .image-stage > img {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+.image-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
   background: var(--surface);
-  font-size: 23px;
-  z-index: 1;
+  color: var(--text);
+  font-size: 26px;
+  line-height: 1;
+  box-shadow: var(--shadow);
+  z-index: 2;
+}
+.image-prev {
+  left: max(14px, env(safe-area-inset-left));
+}
+.image-next {
+  right: max(14px, env(safe-area-inset-right));
+}
+.image-nav:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+.image-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: min(760px, 92vw);
+  padding: 6px 10px 6px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.image-caption {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 46vw;
+}
+.image-counter {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.image-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.image-zoom,
+.image-close {
+  position: static;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 20px;
+}
+.image-zoom .icon {
+  width: 16px;
+  height: 16px;
+}
+.image-zoom[aria-pressed='true'] {
+  background: var(--green-soft);
+  color: var(--green);
 }
 .toast {
   position: fixed;
@@ -271,19 +378,8 @@ dialog::backdrop {
 .search-dialog footer {
   font-size: 12px;
 }
-.image-dialog {
-  max-height: 92vh;
-  max-height: 92dvh;
-}
-.image-dialog > img {
-  max-height: 86vh;
-  max-height: 86dvh;
-  margin: 0;
-}
 .image-dialog .image-close {
-  min-width: 44px;
-  min-height: 44px;
-  box-shadow: 0 2px 8px #0002;
+  box-shadow: none;
 }
 dialog::backdrop {
   backdrop-filter: none;

@@ -109,5 +109,8 @@
   "shortcuts_go_now": "前往近况",
   "shortcuts_go_moments": "前往碎碎念",
   "shortcuts_close": "关闭弹窗",
-  "shortcuts_hint": "任意非输入状态下按 ? 可随时呼出"
+  "shortcuts_hint": "任意非输入状态下按 ? 可随时呼出",
+  "previous_image": "上一张图片",
+  "next_image": "下一张图片",
+  "zoom_image": "切换原始比例缩放"
 }

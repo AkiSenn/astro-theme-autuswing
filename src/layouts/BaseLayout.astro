@@ -172,10 +172,33 @@ const background = theme.backgrounds.length
     {theme.search.enable && <Search />}
     <ShortcutsDialog hasContents={showContents} />
     <dialog class="image-dialog" aria-label={t('image')}>
-      <button class="image-close icon-button" type="button" aria-label={t('close')}>
-        ×
-      </button>
-      <img alt="" />
+      <div class="image-stage">
+        <button class="image-nav image-prev icon-button" type="button" aria-label={t('previous_image')} hidden>
+          ‹
+        </button>
+        <img alt="" />
+        <button class="image-nav image-next icon-button" type="button" aria-label={t('next_image')} hidden>
+          ›
+        </button>
+      </div>
+      <div class="image-bar">
+        <p class="image-caption"></p>
+        <span class="image-counter" hidden></span>
+        <div class="image-bar-actions">
+          <button
+            class="image-zoom icon-button"
+            type="button"
+            aria-label={t('zoom_image')}
+            aria-pressed="false"
+            title={t('zoom_image')}
+          >
+            <Glyph name="search" />
+          </button>
+          <button class="image-close icon-button" type="button" aria-label={t('close')}>
+            ×
+          </button>
+        </div>
+      </div>
     </dialog>
     <div class="toast" role="status" aria-live="polite"></div>
     <script id="autuswing-config" type="application/json" set:html={json(clientConfig(post))} />

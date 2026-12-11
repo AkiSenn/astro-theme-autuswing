@@ -109,5 +109,8 @@
   "shortcuts_go_now": "Go to Now",
   "shortcuts_go_moments": "Go to Moments",
   "shortcuts_close": "Close dialog",
-  "shortcuts_hint": "Press ? anywhere outside text inputs to toggle"
+  "shortcuts_hint": "Press ? anywhere outside text inputs to toggle",
+  "previous_image": "Previous image",
+  "next_image": "Next image",
+  "zoom_image": "Toggle zoom"
 }
