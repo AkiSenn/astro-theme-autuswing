@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="package.json"><img src="docs/assets/badge-version.svg" alt="Version 0.2.0"></a>
+  <a href="package.json"><img src="docs/assets/badge-version.svg" alt="Version 0.2.1"></a>
   <a href="https://astro.build/"><img src="docs/assets/badge-astro.svg" alt="Astro 7.4.0"></a>
   <a href="package.json"><img src="docs/assets/badge-node.svg" alt="Node.js >= 22.22.0"></a>
 </p>
@@ -38,8 +38,8 @@
 - **三端阅读体验**：桌面首页完整侧栏、文章页迷你导航 + 独立停靠目录、平板与移动端自适应导航，尊重 `prefers-reduced-motion`。
 - **写作与内容**：`content/posts/` 写文章、`content/pages/` 写独立页（如 `about.md`），提供 `new-post` 短编号模板、草稿隔离、`dev:drafts` 本地草稿预览和系列文章章节导航。
 - **数学公式**：构建时 KaTeX 渲染，自动检测含公式页面，仅在需要时引入本地样式与字体。
-- **搜索与订阅**：按需加载的静态全文搜索（`/search.json`）、RSS（`/rss.xml`）、Atom（`/atom.xml`）、Sitemap、JSON-LD 与可选自定义 301 重定向。
-- **评论与扩展**：内置 Giscus、Utterances、Disqus、Waline、Twikoo、Valine 六种评论适配器，以及可选 Vercount 访问计数与 GA / 百度统计（预览构建自动隔离）。
+- **搜索与订阅**：按需加载的静态全文搜索（`/search.json`）、RSS（`/rss.xml`）、Atom（`/atom.xml`）、Sitemap、构建时文章专属 OG 分享卡片（`/og/<id>.png`）、JSON-LD 与可选自定义 301 重定向。
+- **评论与扩展**：内置 Giscus、Utterances、Disqus、Waline、Twikoo、Valine 六种评论适配器，以及可选 Vercount 访问计数与 GA / 百度统计 / Cloudflare Web Analytics（预览构建自动隔离）。
 - **开箱即用的双语配置**：全部配置文件采用 YAML 格式并自带中英文逐项注释，修改即生效。
 
 ## 快速开始

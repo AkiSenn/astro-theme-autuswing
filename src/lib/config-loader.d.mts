@@ -104,6 +104,7 @@ export interface ThemeConfig {
     sitemap: boolean;
     robots: boolean;
     json_ld: boolean;
+    dynamic_og?: boolean;
     google_verification: string;
     bing_verification: string;
     baidu_verification: string;

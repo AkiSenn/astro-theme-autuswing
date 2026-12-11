@@ -2,6 +2,23 @@
 
 本项目遵循语义化版本约定（Semantic Versioning）。
 
+## [0.2.1] - 2026-12-11
+
+阅读细节打磨、构建时文章专属 OG 卡片、无障碍对比度修复与分析钩子增强。
+
+### Added / 新增
+
+- **构建时文章专属 OG 卡片**：通过 `seo.dynamic_og`（默认开启）在构建时使用 `sharp` 为每篇未指定 `cover` 且未加密的文章自动生成 1200×630 森林绿风格分享卡片（`/og/<id>.png`），内置中英文混排换行、分类/标签徽章与字数/阅读时长信息，零无头浏览器依赖。
+- **文章顶部 2px 阅读进度条**：新增 `reading.progress` 开关（默认开启），在文章页顶部平滑跟随正文阅读进度，自动尊重 `prefers-reduced-motion`。
+- **Markdown 图片图注渲染**：写作时使用 `![说明](地址 "图注文字")` 自动包裹 `<figure><figcaption>`，并配套极简居中图注排版。
+- **Cloudflare Web Analytics 支持**：在 `theme.yml` 新增 `analytics.cloudflare_analytics` 配置槽，生产构建下自动注入官方 Beacon 脚本，预览构建继续隔离。
+- **默认品牌 OG 卡片**：内置中性 1200×630 `public/img/og-card.png` 作为首页与通用页面的默认社交分享封面。
+
+### Improved & Fixed / 优化与修复
+
+- **暗色模式代码块注释对比度修复**：将暗色 Shiki 代码注释色由 `#6A737D` 提升至 `var(--code-muted)`（`#a0abb7`，WCAG AA 对比度由 `3.04:1` 提升至 `6.32:1`），消除暗色模式下 Axe 对比度告警。
+- **代码块文件名标签打磨**：优化 Markdown 代码块文件名栏样式与圆角衔接，配合明暗双色统一展示。
+
 ## [0.2.0] - 2026-11-26
 
 Autuswing for Astro 首个公开开源发行版。

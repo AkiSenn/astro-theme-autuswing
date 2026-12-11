@@ -9,13 +9,13 @@
 | avatar/favicon/apple_touch_icon、profile、since、menu、social、friends | `site.yml` + 构建期校验；三端导航共用同一数据 |
 | appearance、cards、motion                                              | 颜色、字体、圆角、卡片和动效。`motion.enable` 控制动效，`motion.page` 控制原生页面转场                                                                        |
 | layout                                                                 | 响应式栏宽、内容留白和阅读密度，见下方布局配置                                                                                                               |
-| article、reading、copyright                                            | 内容工具、PostCard/PostLayout、TOC、复制/分享/灯箱/阅读模块；related 仍关闭                                                                                     |
+| article、reading、copyright                                            | 内容工具、PostCard/PostLayout、TOC、2px 阅读进度条（`reading.progress`）、图片图注、复制/分享/灯箱/阅读模块；related 仍关闭                                     |
 | search                                                                 | 静态 search.json + 独立纯排序/浏览器模块；NFKC、多词 AND、12/6/1 权重与失败重试                                                                                 |
 | feed                                                                   | 官方 RSS + 独立 Atom，共用筛选；limit=0 表示全部，full_content 可选                                                                                             |
-| seo                                                                    | SeoHead、官方 sitemap 与旧入口别名、robots；已公开日期稳定；预览强制 noindex                                                                                    |
+| seo                                                                    | SeoHead、官方 sitemap 与旧入口别名、robots、构建时文章动态 OG 卡片（`seo.dynamic_og`）；已公开日期稳定；预览强制 noindex                                       |
 | comments 与六种 provider                                               | 稳定标识解析 + 原适配器；按页开关、延迟、收起、重试和主题同步；真实服务未开启                                                                                   |
 | math                                                                   | KaTeX 构建时渲染，自动检测公式；旧 mathjax/katex 字段兼容启用标记，仅含公式页面引用配套 CSS，详见 math-rendering.md                                             |
-| site.runtime / footer.visit_counter、analytics                              | 关于页计时、可选计数/分析模块；预览禁止外部计数/分析；原站关闭状态保留                                                                                          |
+| site.runtime / footer.visit_counter、analytics                              | 关于页计时、可选计数与 GA / 百度统计 / Cloudflare Web Analytics 模块；预览禁止外部计数/分析；原站关闭状态保留                                                  |
 | assets.image_fingerprint / cdn / preconnect                            | 图片 query 哈希、Vite assetsPrefix 与数学资源前缀、head preconnect                                                                                              |
 | open_in_new / exclude                                                  | Markdown HTML 树上的站外链接增强，不修改原稿                                                                                                                    |
 | performance                                                            | Astro/Vite 压缩、可选 gzip/Brotli 侧文件、缓存头、渐进预取；侧文件不表示服务器已启用对应编码                                                                    |

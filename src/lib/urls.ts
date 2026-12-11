@@ -1,7 +1,7 @@
 import { deploymentUrl } from './deployment.mjs';
 export type UrlMetadata = { id?: unknown; abbrlink?: unknown; permalink?: unknown };
 export const reservedIds = new Set(
-  'post p posts archives tags categories links about page img assets _astro background 404 offline search rss atom sitemap robots manifest sw'.split(
+  'post p posts archives tags categories links about og page img assets _astro background 404 offline search rss atom sitemap robots manifest sw'.split(
     ' ',
   ),
 );

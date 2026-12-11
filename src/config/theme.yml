@@ -79,6 +79,9 @@ seo:
   sitemap: true             # 生成站点地图 / Generate sitemap files
   robots: true              # 生成 robots.txt / Generate robots.txt
   json_ld: true             # 输出 JSON-LD 结构化数据 / Emit JSON-LD
+  # 构建时为未指定 cover 的文章自动生成 1200x630 OG 卡片 (/og/<id>.png)
+  # Auto-generate 1200x630 article OG cards at build time (install fonts-noto-cjk on Linux CI for CJK)
+  dynamic_og: true
   google_verification: ""   # Google 站长验证码 / Google verification token
   bing_verification: ""     # Bing 站长验证码 / Bing verification token
   baidu_verification: ""    # 百度站长验证码 / Baidu verification token

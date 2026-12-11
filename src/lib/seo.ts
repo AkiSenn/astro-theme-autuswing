@@ -1,5 +1,5 @@
-import { site } from '../site.config';
-import { absolute } from './urls';
+import { site, theme } from '../site.config';
+import { absolute, persistentId } from './urls';
 import { getDeployment, mountReference } from './deployment.mjs';
 import type { Post } from './content';
 export function seo(path: string, title = '', post?: Post) {
@@ -10,13 +10,18 @@ export function seo(path: string, title = '', post?: Post) {
   const fallback = site.seo.social_image || site.avatar;
   const atRoot = getDeployment().basePath === '/';
   const asset = (value: string) => atRoot ? absolute(value) : new URL(mountReference(value), absolute(path)).href;
+  const article = post?.entry.collection === 'posts',
+    url = absolute(path);
+  const dynamicOg =
+    article && post && !cover && !post.data.password && theme.seo.dynamic_og !== false
+      ? `/og/${persistentId(post.data)}.png`
+      : undefined;
   const image = cover ? asset(cover)
+    : dynamicOg ? asset(dynamicOg)
     : rendered ? (atRoot ? absolute(rendered) : new URL(rendered, absolute(path)).href)
     : fallback && asset(fallback);
   const author = post?.data.author || site.author;
   const authorUrl = author === site.author ? site.profile.homepage : undefined;
-  const article = post?.entry.collection === 'posts',
-    url = absolute(path);
   const schema = article
     ? {
         '@context': 'https://schema.org',
