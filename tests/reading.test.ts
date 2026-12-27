@@ -3,12 +3,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { chapterParents, tocBranches } from '../src/scripts/toc-branches';
+
+test('chapter parents allow skipped levels, siblings and new roots', () => {
+  assert.deepEqual(chapterParents([2, 3, 5, 3, 2, 4, 5]), [-1, 0, 1, 0, -1, 4, 5]);
+  assert.deepEqual(chapterParents([3, 3, 3]), [-1, -1, -1]);
+});
 
 const source = ts.transpileModule(fs.readFileSync('src/scripts/reading.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 
-function fixture({ resize = true, root = 'article', toc = true } = {}) {
+function fixture({ resize = true, root = 'article', toc = true, settings = false } = {}) {
   let y = 0,
     measurements = 0,
     queries = 0,
@@ -75,7 +81,14 @@ function fixture({ resize = true, root = 'article', toc = true } = {}) {
   });
   const back = { hidden: true, addEventListener: on, removeEventListener: off },
     contents = { hidden: false };
-  const tools = { hidden: false, querySelector: () => contents };
+  const tools = {
+    hidden: false,
+    querySelector(selector: string) {
+      if (selector === '.goto-toc') return contents;
+      if (selector === '.reader-open' && settings) return {};
+      return null;
+    },
+  };
   const article = new Element('article');
   const image = new Element('image'),
     details = new Element('details'),
@@ -152,7 +165,7 @@ function fixture({ resize = true, root = 'article', toc = true } = {}) {
     },
     cancelAnimationFrame: (id: number) => frames.delete(id),
     scrollTo: () => {},
-    require: () => ({ scrollBehavior: () => 'auto' }),
+    require: () => ({ scrollBehavior: () => 'auto', tocBranches }),
   };
   vm.runInNewContext(source, context);
   let dispose = exports.initReading();
@@ -293,6 +306,14 @@ test('no ResizeObserver still supports scroll, hash navigation and explicit resi
   f.flush();
   assert.deepEqual(f.active(), ['#first']);
 });
+test('reading settings stay available before the back-to-top threshold', () => {
+  const f = fixture({ settings: true });
+  f.contents.hidden = true;
+  f.emit('reading-contents-change');
+  assert.equal(f.tools.hidden, false);
+  assert.equal(f.back.hidden, true);
+});
+
 test('back-to-top threshold and the visible contents opener keep their existing behavior', () => {
   const f = fixture();
   assert.equal(f.tools.hidden, false);

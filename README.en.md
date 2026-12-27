@@ -49,9 +49,10 @@
 - **Appearance & Layouts**: Light / dark / system themes, custom accents, font stacks, border radius, and `classic` / `editorial` / `compact` / `custom` layout presets.
 - **Responsive Reading**: Full desktop sidebar on listings, compact reading rail + docked TOC on articles, adaptive tablet and mobile navigation, and full `prefers-reduced-motion` support.
 - **Authoring Workflow**: Write posts in `content/posts/` and standalone pages in `content/pages/` (`about.md`), with `new-post` templates, draft isolation, `dev:drafts` preview, GitHub-style semantic Callouts (`[!NOTE/TIP/IMPORTANT/WARNING/CAUTION]`), automatic image captions, code-block line wrap toggle, and article series navigation.
+- **Reading list and progress** — Save a post below its title and open the list from the home page. Resume unfinished posts from their cards. Aa adjusts typography and toggles focus mode. Reading data stays in this browser.
 - **Keyboard & Reading UX**: 2px top reading progress bar, `?` keyboard shortcuts cheatsheet (`/` search, `t` cycle theme, `[` toggle TOC, `g h/a/t` quick navigation), gallery image lightbox (`← / →` browse, captions, 1:1 zoom), and weighted related-post recommendation cards.
 - **Build-Time Math**: Automatic KaTeX rendering with zero client JS and on-demand local math CSS/fonts.
-- **Search, Feeds & SEO**: On-demand `/search.json`, browser-styled XSLT RSS (`/rss.xml`) & Atom (`/atom.xml`) feeds, Sitemap, build-time per-article Open Graph cards (`/og/<id>.png`), JSON-LD, and optional 301 redirects.
+- **Search, Feeds & SEO**: On-demand `/search.json` with highlighted matches and direct links to headings or paragraphs, browser-styled XSLT RSS (`/rss.xml`) & Atom (`/atom.xml`) feeds, Sitemap, build-time per-article Open Graph cards (`/og/<id>.png`), JSON-LD, and optional 301 redirects.
 - **Comments & Integrations**: Built-in adapters for Giscus, Utterances, Disqus, Waline, Twikoo, and Valine, plus optional visit counters and GA / Baidu / Cloudflare Web Analytics (automatically isolated in preview builds).
 - **Bilingual YAML Config**: Clean YAML config files with Chinese & English inline comments for every option.
 

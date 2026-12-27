@@ -1,0 +1,102 @@
+.journal-home .section-heading {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.bookmark-actions,
+.bookmark-open,
+.bookmark-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.bookmark-actions {
+  margin: 0 12px 8px 0;
+}
+.bookmark-toggle,
+.bookmark-open,
+#bookmarks li button {
+  min-height: 44px;
+  color: var(--green);
+  font-size: 14px;
+  padding: 0 12px;
+  border-radius: 22px;
+}
+.bookmark-toggle {
+  border: 1px solid var(--line);
+}
+.bookmark-toggle svg {
+  margin-right: 6px;
+}
+.bookmark-toggle[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.bookmark-open span {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.bookmark-toggle[aria-pressed='true'],
+.bookmark-open:hover,
+#bookmarks li button:hover {
+  background: var(--green-soft);
+}
+#bookmarks {
+  width: min(480px, calc(100% - 32px));
+  max-height: 78vh;
+  padding: 0 20px 20px;
+  overflow: auto;
+}
+#bookmarks header,
+#bookmarks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#bookmarks header {
+  position: sticky;
+  top: 0;
+  padding-top: 10px;
+  background: var(--surface);
+}
+#bookmarks header button {
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -10px;
+  font-size: 24px;
+}
+#bookmarks h2 {
+  margin: 0;
+  font-size: 20px;
+}
+#bookmarks p,
+#bookmarks time {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+#bookmarks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#bookmarks li {
+  border-top: 1px solid var(--line);
+}
+#bookmarks li a {
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  flex: 1;
+}
+#bookmarks time {
+  display: block;
+}
+#bookmarks button {
+  flex-shrink: 0;
+}
+@media print {
+  .bookmark-actions,
+  .bookmark-open,
+  #bookmarks {
+    display: none;
+  }
+}

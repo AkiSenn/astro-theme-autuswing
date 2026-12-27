@@ -94,6 +94,7 @@ export async function routes(paginate: PaginateFunction) {
       '/search.json',
       '/rss.xml',
       '/atom.xml',
+      '/feed.xsl',
       '/sitemap.xml',
       '/sitemap-index.xml',
       '/sitemap-0.xml',

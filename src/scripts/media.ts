@@ -1,3 +1,4 @@
+import { imageGestures } from './image-gestures';
 import { client, copy, toast } from './helpers';
 import { openDialog, closeDialog, restoreDialogFocus } from './dialogs';
 
@@ -16,6 +17,41 @@ export function initMedia() {
     target.addEventListener(name, handler, options);
     subscriptions.push(() => target.removeEventListener(name, handler, options));
   };
+  const feed = document.querySelector<HTMLDialogElement>('.feed-dialog');
+  if (feed && typeof window.XSLTProcessor !== 'function') {
+    let opener: HTMLElement | null = null;
+    const status = feed.querySelector<HTMLElement>('[role=status]')!;
+    document.querySelectorAll<HTMLAnchorElement>('[data-feed-link]').forEach((link) => {
+      link.setAttribute('aria-haspopup', 'dialog');
+      listen(link, 'click', (event) => {
+        const e = event as MouseEvent;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button !== 0) return;
+        event.preventDefault();
+        opener = link;
+        status.textContent = '';
+        openDialog(feed);
+      });
+    });
+    listen(feed.querySelector('header button')!, 'click', () => closeDialog(feed));
+    listen(feed, 'close', () => restoreDialogFocus(opener));
+    listen(feed, 'click', (event) => {
+      if (event.target === feed) closeDialog(feed);
+    });
+    feed.querySelectorAll('a').forEach((link) => {
+      const label = link.textContent;
+      link.textContent = label + ' · ' + link.href;
+      const button = link.nextElementSibling!;
+      button.setAttribute('aria-label', button.textContent + ' ' + label);
+      listen(button, 'click', async () => {
+        try {
+          await copy(link.href);
+          status.textContent = label + ' · ' + config.labels.copied;
+        } catch {
+          status.textContent = config.labels.feed_copy_error;
+        }
+      });
+    });
+  }
   document.querySelectorAll<HTMLElement>('.prose pre').forEach((block) => {
     if (block.closest('.code-block')) return;
     const code = block.querySelector('code');
@@ -150,17 +186,20 @@ export function initMedia() {
   const imageCaption = (img: HTMLImageElement) =>
     img.closest('figure')?.querySelector('figcaption')?.textContent?.trim() || img.alt?.trim() || '';
 
-  const setZoom = (next: boolean) => {
+  const stage = dialog.querySelector<HTMLElement>('.image-stage')!;
+  const setZoom = (next: boolean, width?: number) => {
     zoomed = next;
+    preview.style.width = next && width ? width + 'px' : '';
+    if (!next) stage.scrollLeft = stage.scrollTop = 0;
     dialog.classList.toggle('is-zoomed', zoomed);
     if (zoomBtn) zoomBtn.setAttribute('aria-pressed', String(zoomed));
   };
 
   const showAt = (index: number) => {
     if (!gallery.length) return;
+    gestures.reset();
     currentIndex = (index + gallery.length) % gallery.length;
     const img = gallery[currentIndex];
-    trigger = img;
     setZoom(false);
     preview.src = img.dataset.fullsize || (img.srcset ? img.src : img.currentSrc || img.src);
     preview.alt = img.alt;
@@ -178,6 +217,11 @@ export function initMedia() {
     }
   };
 
+  const gestures = imageGestures(stage, preview, () => zoomed, setZoom, (step) => {
+    if (gallery.length > 1) showAt(currentIndex + step);
+  });
+  subscriptions.push(gestures.dispose);
+
   gallery.forEach((img, index) => {
     img.tabIndex = 0;
     img.setAttribute('role', 'button');
@@ -186,6 +230,7 @@ export function initMedia() {
       `${config.labels.preview_image || '预览图片'}：${img.alt || config.labels.article_image || '文章配图'}`,
     );
     const open = () => {
+      trigger = img;
       showAt(index);
       openDialog(dialog);
     };
@@ -223,6 +268,7 @@ export function initMedia() {
       closeDialog(dialog);
   });
   listen(dialog, 'close', () => {
+    gestures.reset();
     setZoom(false);
     const replaced = dialog.dataset.replaced === 'true';
     if (replaced) {

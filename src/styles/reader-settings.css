@@ -1,0 +1,135 @@
+.floating-tools .reader-open span {
+  font: 600 19px/1 Georgia, serif;
+  letter-spacing: -0.04em;
+}
+.card-resume:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  margin: 4px 0 8px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 24px;
+}
+.card-resume span {
+  margin: 0 6px;
+}
+.reader-resume {
+  display: inline-flex;
+  align-items: center;
+  background: var(--green-soft);
+  color: var(--green);
+  border-radius: 24px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.reader-resume button {
+  min-height: 44px;
+  padding-inline: 16px;
+}
+.reader-resume button + button {
+  color: var(--muted);
+  font-size: 18px;
+  padding-inline: 12px;
+  min-width: 44px;
+}
+#reader-settings {
+  width: min(360px, 94vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 16px 22px 20px;
+  background: var(--mica-base);
+  backdrop-filter: blur(22px);
+  font-size: 15px;
+}
+#reader-settings :is(header, label, footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+}
+#reader-title {
+  margin: 0;
+  font-size: 19px;
+}
+#reader-settings .icon-button {
+  font-size: 24px;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+}
+.reader-sample {
+  background: var(--green-soft);
+  color: var(--green);
+  text-align: center;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 6px 0 12px;
+  font-family: Georgia, serif;
+}
+.reader-sample span {
+  margin-inline: 8px;
+}
+#reader-settings select {
+  font: inherit;
+  color: inherit;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 10px;
+  width: 114px;
+  min-height: 44px;
+}
+#reader-settings input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--green);
+}
+#reader-settings footer {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 6px;
+}
+#reader-settings footer button {
+  min-height: 44px;
+  font-weight: 600;
+}
+.reader-reset {
+  color: var(--muted);
+}
+.reader-focus {
+  background: var(--green);
+  color: var(--surface);
+  padding-inline: 16px;
+  border-radius: 10px;
+}
+@media screen and (max-width: 719px) {
+  #reader-settings label.reader-width {
+    display: none;
+  }
+}
+@media screen {
+  .reader-focused > :is(aside, .mobile-header, .site-background),
+  .reader-focused :is(.article-actions, .article-series, .post-navigation, .related, .goto-toc) {
+    display: none !important;
+  }
+  .reader-focused .main-shell {
+    margin-left: 0 !important;
+    transition: none;
+  }
+  .reader-focused .reader-open {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+}
+@media print {
+  .reader-resume,
+  #reader-settings {
+    display: none !important;
+  }
+}

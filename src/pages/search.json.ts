@@ -1,5 +1,5 @@
 import { posts, isIndexable } from '../lib/content';
-import { searchText } from '../lib/search-index.mjs';
+import { searchDocument } from '../lib/search-index.mjs';
 import { mountPath } from '../lib/deployment.mjs';
 import { theme } from '../site.config';
 export async function GET() {
@@ -11,7 +11,7 @@ export async function GET() {
       tags: p.tags,
       categories: p.categories,
       excerpt: p.excerpt,
-      content: theme.search.content ? searchText(p.html) : '',
+      ...(theme.search.content ? searchDocument(p.html) : { content: '' }),
     }));
   return Response.json(theme.search.enable ? items : []);
 }

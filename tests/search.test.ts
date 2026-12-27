@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { search, searchExcerpt, normalize, type SearchItem } from '../src/lib/search';
-import { searchText } from '../src/lib/search-index.mjs';
+import {
+  searchMatches,
+  matchPreview,
+  search,
+  searchExcerpt,
+  normalize,
+  type SearchItem,
+} from '../src/lib/search';
+import { searchDocument, searchText } from '../src/lib/search-index.mjs';
 
 const item = (extra: Partial<SearchItem> = {}): SearchItem => ({
   title: '普通文章',
@@ -101,4 +108,33 @@ test('连字展开后的命中上下文保留原文，避免截断 emoji 代理�
   const excerpt = searchExcerpt(data, 'astro', 40);
   assert.ok(normalize(excerpt).includes('astro'));
   assert.equal(/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/.test(excerpt.replace(/^…|…$/g, '')), false);
+});
+
+test('中文连输优先完整短语，其次是同段命中，分散时不跳错段', () => {
+  const make = (html: string) => item(searchDocument(html));
+  const exact = make('<h2 id="title">部署博客</h2>');
+  const near = make('<p id="one">部署</p><p id="two">博客已经部署</p>');
+  const far = make('<p id="intro">博客</p><p id="end">部署</p>');
+  const hits = searchMatches([far, near, exact], '部署博客');
+  assert.deepEqual(
+    hits.map((hit) => hit.passage?.id),
+    ['title', 'two', undefined],
+  );
+  assert.equal(matchPreview(hits[1]), '博客已经部署');
+  assert.equal(search([near], '部署火星').length, 0);
+});
+
+test('中英文混输保留原文，行内格式不影响定位', () => {
+  const data = item(searchDocument('<p id="custom">重置 <em>Yelee</em> 主题</p>'));
+  const hit = searchMatches([data], 'ＹＥＬＥＥ主题')[0];
+  assert.equal(hit.passage?.id, 'custom');
+  assert.equal(matchPreview(hit), '重置 Yelee 主题');
+});
+
+test('长段预览选择距离最近的重复命中，旧索引可回退', () => {
+  const gap = '远'.repeat(100);
+  const data = item({ content: '博客' + gap + '部署' + gap + '博客已经部署' });
+  const hit = searchMatches([data], '博客 部署')[0];
+  assert.ok(matchPreview(hit, 20).includes('博客已经部署'));
+  assert.equal(hit.passage, undefined);
 });

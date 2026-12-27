@@ -57,6 +57,9 @@ const updated = theme.article.updated ? cardUpdated(post.data) : undefined;
     ) : (
       <p>{post.excerpt}</p>
     )}
+    <a class="card-resume" href={mountPath(post.path)} hidden>
+      {t('reader_continue')} <span></span> →
+    </a>
     {theme.article.more_link && (
       <a class="more-link" href={mountPath(post.path)}>
         {theme.article.more_link} →

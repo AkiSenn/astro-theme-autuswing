@@ -121,11 +121,15 @@ export function compatibleHtml({
   const siteOrigin = new URL(siteUrl).origin;
   return async (tree, file) => {
     const used = new Set();
+    const paragraphs = [];
+    const reserved = new Set();
     const dimensions = [];
     let image = 0;
     function visit(node, parent, index, protectedText = false) {
       if (node.type === 'element') {
         node.properties ||= {};
+        if (node.properties.id) reserved.add(node.properties.id);
+        if (node.tagName === 'p' && !node.properties.id && !protectedText) paragraphs.push(node);
         const mounted = node.properties.dataAutuswingUrlSpace === 'mounted';
         const asset = value => authoredAssetReference(value, deployment);
         if (/^h[1-6]$/.test(node.tagName)) {
@@ -261,6 +265,18 @@ export function compatibleHtml({
       (node.children || []).forEach((child, i) => visit(child, node, i, protectedText));
     }
     visit(tree);
+    // Assign paragraph targets after authored IDs and heading slugs have been reserved.
+    if (theme.search?.enable && theme.search.content && file?.data?.astro?.frontmatter?.search !== false) {
+      for (const paragraph of paragraphs) {
+        const slug = [...text(paragraph).replace(/[^\p{L}\p{N}]+/gu, '-')].slice(0, 22).join('').replace(/^-|-$/g, '');
+        if (!slug) continue;
+        const base = 'aw-p-' + slug;
+        let id = base, n = 2;
+        while (reserved.has(id) || used.has(id)) id = base + '-' + n++;
+        paragraph.properties.id = id;
+        reserved.add(id);
+      }
+    }
     await Promise.all(dimensions);
   };
 }

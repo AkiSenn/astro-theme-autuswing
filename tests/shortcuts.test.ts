@@ -28,6 +28,10 @@ test('resolveChordTarget maps g-chords only to routes present in current site na
   assert.equal(resolveChordTarget('m', personalNav), '/moments/');
   assert.equal(resolveChordTarget('z', personalNav), undefined);
 
+  const mounted = new Map([['/blog/archives/', '/blog/archives/']]);
+  assert.equal(resolveChordTarget('a', mounted, '/blog/'), '/blog/archives/');
+  assert.equal(resolveChordTarget('a', personalNav, '/blog/'), undefined);
+
   const starterNav = new Map([
     ['/', '/'],
     ['/archives/', '/archives/'],

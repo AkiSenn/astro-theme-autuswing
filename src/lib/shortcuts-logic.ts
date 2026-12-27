@@ -14,6 +14,7 @@ export function isEditableTarget(target: EventTarget | null): boolean {
 export function resolveChordTarget(
   key: string,
   available: ReadonlyMap<string, string>,
+  root = '/',
 ): string | undefined {
   const routes: Record<string, string> = {
     h: '/',
@@ -23,5 +24,5 @@ export function resolveChordTarget(
     m: '/moments/',
   };
   const target = routes[key.toLowerCase()];
-  return target ? available.get(target) : undefined;
+  return target ? available.get(root.replace(/\/$/, '') + target) : undefined;
 }

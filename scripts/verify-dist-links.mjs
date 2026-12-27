@@ -28,6 +28,11 @@ const files = walk(dist);
 const fileSet = new Set(files);
 
 function basePrefix() {
+  const record = path.resolve('.astro/autuswing-build.json');
+  if (fs.existsSync(record)) {
+    const build = JSON.parse(fs.readFileSync(record, 'utf8'));
+    if (build.outputRoot === dist && build.basePath) return build.basePath;
+  }
   const sw = path.join(dist, 'sw.js');
   if (!fs.existsSync(sw)) return '/';
   const match = /BASE="([^"]*)"/.exec(fs.readFileSync(sw, 'utf8'));
@@ -49,7 +54,9 @@ function resolves(ref, page) {
   if (!clean) return true;
   let candidate;
   if (clean.startsWith('/')) {
-    candidate = clean.startsWith(base) ? clean.slice(base.length) : clean.slice(1);
+    if (base !== '/' && clean === base.slice(0, -1)) return fileSet.has('index.html');
+    if (!clean.startsWith(base)) return false;
+    candidate = clean.slice(base.length);
   } else {
     candidate = path.posix.normalize(path.posix.join(path.posix.dirname(page), clean));
   }

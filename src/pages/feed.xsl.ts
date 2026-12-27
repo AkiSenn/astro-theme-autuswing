@@ -11,6 +11,7 @@ export const GET: APIRoute = () => {
         badge: 'RSS / Atom Feed',
         hint: 'This is a standard syndication feed. Copy the address below into Follow, NetNewsWire, Inoreader, or any RSS reader to subscribe.',
         copy: 'Copy Feed URL',
+        failed: 'Select and copy the address manually',
         copied: 'Copied!',
         home: 'Visit website',
         latest: 'Recent entries',
@@ -20,6 +21,7 @@ export const GET: APIRoute = () => {
         badge: 'RSS / Atom 订阅源',
         hint: '这是一个标准订阅源。点击下方按钮复制地址，粘贴进 Follow、NetNewsWire、Inoreader 或任意 RSS 阅读器即可自动追踪更新。',
         copy: '复制订阅地址',
+        failed: '请手动复制上方地址',
         copied: '已复制',
         home: '访问博客首页',
         latest: '最新文章',
@@ -225,12 +227,16 @@ export const GET: APIRoute = () => {
             if (btn) {
               var orig = btn.textContent;
               btn.addEventListener('click', function () {
+                function failed() {
+                  btn.textContent = ${JSON.stringify(labels.failed)};
+                  setTimeout(function () { btn.textContent = orig; }, 3000);
+                }
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                   navigator.clipboard.writeText(location.href).then(function () {
                     btn.textContent = ${JSON.stringify(labels.copied)};
                     setTimeout(function () { btn.textContent = orig; }, 1800);
-                  });
-                }
+                  }, failed);
+                } else failed();
               });
             }
           })();

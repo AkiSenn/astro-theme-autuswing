@@ -18,7 +18,7 @@ import Glyph from './Glyph.astro';
     </a>
   ))}
   {theme.feed.enable && (
-    <a href={mountReference('/rss.xml')} title="RSS" aria-label="RSS" tabindex="0">
+    <a href={mountReference('/rss.xml')} data-feed-link title="RSS" aria-label="RSS" tabindex="0">
       <Glyph name="rss" />
     </a>
   )}

@@ -1,3 +1,4 @@
+import { tocBranches } from './toc-branches';
 import { scrollBehavior } from './helpers';
 let disposeReading: (() => void) | undefined;
 export function chapterAt(positions: readonly number[], boundary: number) {
@@ -15,6 +16,7 @@ export function initReading() {
   disposeReading?.();
   const back = document.querySelector<HTMLButtonElement>('.back-top'),
     tools = document.querySelector<HTMLElement>('.floating-tools'),
+    settingsButton = tools?.querySelector('.reader-open'),
     contentsButton = tools?.querySelector<HTMLElement>('.goto-toc'),
     progressBar = document.querySelector<HTMLElement>('.reading-progress'),
     panes = ['.reading-sidebar-scroll', '.desktop-contents', '.contents-dialog']
@@ -22,6 +24,7 @@ export function initReading() {
       .filter((node): node is HTMLElement => !!node),
     contentRoot = document.querySelector<HTMLElement>('.article, .standalone-page'),
     allLinks = [...document.querySelectorAll<HTMLAnchorElement>('.toc-link')];
+  const branches = tocBranches(allLinks);
   const subscriptions: (() => void)[] = [];
   let disposed = false,
     observer: ResizeObserver | undefined,
@@ -64,6 +67,7 @@ export function initReading() {
     disposed = true;
     subscriptions.splice(0).forEach((remove) => remove());
     observer?.disconnect();
+    branches.dispose();
     cancelFrames();
     active = null;
     clearHighlight();
@@ -97,29 +101,35 @@ export function initReading() {
     if (!active) return;
     const links = groups.get(active)?.links;
     if (!links?.length) return;
+    let adjusted = false;
     for (const pane of panes) {
       const current = links.find((link) => pane.contains(link));
-      if (!current || !pane.getClientRects().length) continue;
+      if (!current || current.parentElement?.hidden || !pane.getClientRects().length) continue;
       const area = pane.getBoundingClientRect(),
         row = current.getBoundingClientRect(),
         padTop = parseFloat(getComputedStyle(pane).scrollPaddingTop) || 0,
         visibleTop = area.top + padTop;
-      if (row.top < visibleTop || row.bottom > area.bottom)
-        pane.scrollTop += row.top - visibleTop - Math.max(0, pane.clientHeight - padTop) / 3;
+      if (row.top < visibleTop || row.bottom > area.bottom) {
+        const target = pane.scrollTop + row.top - visibleTop - Math.max(0, pane.clientHeight - padTop) / 3;
+        pane.scrollTop = Math.min(target, pane.scrollHeight - pane.clientHeight);
+        adjusted = true;
+      }
     }
+    return adjusted;
   }
-  function follow() {
+  function follow(recheck = true) {
     if (disposed || followPending) return;
     followPending = true;
     followFrame = requestAnimationFrame(() => {
       followFrame = undefined;
       followPending = false;
-      if (!disposed) followCurrentChapter();
+      // WebKit may clamp the first scroll before the opened dialog finishes layout.
+      if (!disposed && followCurrentChapter() && recheck) follow(false);
     });
   }
   function updateTools(y = scrollY) {
     if (back) back.hidden = y < 250;
-    if (tools) tools.hidden = y < 250 && (!contentsButton || contentsButton.hidden);
+    if (tools) tools.hidden = !settingsButton && y < 250 && (!contentsButton || contentsButton.hidden);
   }
   function update() {
     updateFrame = undefined;
@@ -149,6 +159,7 @@ export function initReading() {
     const next = ordered[index]?.heading.id;
     if (next !== active) {
       active = next;
+      if (index >= 0) branches.reveal(ordered[index].links[0]);
       groups.forEach((group, id) =>
         group.links.forEach((link) => {
           const current = id === active;
@@ -180,7 +191,10 @@ export function initReading() {
   listen(window, 'resize', invalidate);
   listen(window, 'pageshow', invalidate);
   listen(window, 'hashchange', invalidate);
-  listen(document, 'autuswing:layout-change', invalidate);
+  listen(document, 'autuswing:layout-change', () => {
+    invalidate();
+    follow();
+  });
   // 缓存恢复保留所有者，但冻帧前取消未决 rAF，避免返回后 pending 锁死刷新。
   listen(window, 'pagehide', (event) => {
     if ((event as PageTransitionEvent).persisted) {

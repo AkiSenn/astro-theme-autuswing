@@ -365,6 +365,45 @@
 .toc-item {
   padding-left: calc(var(--depth, 0) * var(--space-3));
 }
+.toc-branch {
+  position: relative;
+}
+.toc-branch > .toc-link {
+  margin-right: 36px;
+}
+.toc-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 100%;
+  border-radius: var(--radius-small);
+  color: var(--muted);
+}
+.toc-toggle::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+}
+.toc-toggle[aria-expanded='false']::before {
+  transform: rotate(-45deg);
+}
+.toc-toggle:hover,
+.toc-toggle:focus {
+  color: var(--green);
+  background: var(--green-soft);
+}
+.contents-dialog .toc-toggle {
+  width: 44px;
+}
+.contents-dialog .toc-branch > .toc-link {
+  margin-right: 44px;
+}
 .toc-numbered {
   list-style: decimal;
 }

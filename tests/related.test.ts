@@ -25,6 +25,8 @@ test('relatedPosts prioritizes same series, then shared tags, then shared catego
     post({ path: '/cat/', title: 'Cat Only', categories: ['Web'], date: '2026-12-10T00:00:00.000Z' }),
     post({ path: '/tags/', title: 'Two Tags', tags: ['astro', 'cloudflare'], date: '2026-12-02T00:00:00.000Z' }),
     post({ path: '/series/', title: 'Same Series', data: { series: 'Build' }, date: '2026-11-01T00:00:00.000Z' }),
+    post({ path: '/hidden/', title: 'Hidden', tags: ['Astro'], data: { series: 'Build', noindex: true } }),
+    post({ path: '/unpublished/', title: 'Unpublished', tags: ['Astro'], data: { series: 'Build', published: false } }),
     post({ path: '/draft/', title: 'Draft', data: { series: 'Build', draft: true } }),
     post({ path: '/locked/', title: 'Locked', tags: ['Astro'], data: { password: 'secret' } }),
   ];

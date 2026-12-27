@@ -1,6 +1,8 @@
 import { initAppearance } from './appearance';
 import { initResponsive } from './responsive';
 import { initSearch } from './search';
+import { initBookmarks } from './bookmarks';
+import { initReaderSettings } from './reader-settings';
 import { initReading } from './reading';
 import { initMedia } from './media';
 import { initPwa } from './pwa';
@@ -12,9 +14,11 @@ import { isLiveSite } from './helpers';
 for (const init of [
   initAppearance,
   initDialogs,
+  initReaderSettings,
+  initBookmarks,
+  initReading,
   initResponsive,
   initSearch,
-  initReading,
   initMedia,
   initBrand,
   initPageExit,

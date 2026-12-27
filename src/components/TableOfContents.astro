@@ -1,5 +1,7 @@
 ---
 import { theme } from '../site.config';
+import { translate } from '../lib/i18n';
+const t = translate();
 interface Props {
   headings: { depth: number; slug: string; text: string }[];
 }
@@ -8,7 +10,7 @@ const headings = Astro.props.headings.filter(
 );
 ---
 
-<ol class:list={['toc', { 'toc-numbered': theme.article.toc.list_number }]}>
+<ol data-branch-label={t('toc_subsections')} class:list={['toc', { 'toc-numbered': theme.article.toc.list_number }]}>
   {headings.map((h) => (
     <li
       class={`toc-item toc-level-${h.depth}`}

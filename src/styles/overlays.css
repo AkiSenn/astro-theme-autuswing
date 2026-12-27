@@ -170,8 +170,13 @@ dialog::backdrop {
   max-height: 82vh;
   max-height: 82dvh;
   overflow: auto;
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 .image-stage > img {
+  flex: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   object-fit: contain;
   display: block;
   max-width: 100%;
@@ -189,6 +194,7 @@ dialog::backdrop {
 .image-dialog.is-zoomed .image-stage > img {
   max-width: none;
   max-height: none;
+  margin: auto;
   cursor: zoom-out;
 }
 .image-nav {
@@ -263,6 +269,20 @@ dialog::backdrop {
   border-radius: 999px;
   background: transparent;
   font-size: 20px;
+}
+@media (any-pointer: coarse) {
+  .image-stage {
+    height: min(80vh, calc(94vh - 76px));
+    height: min(80dvh, calc(94dvh - 76px));
+    min-height: 0;
+  }
+  .image-stage > img {
+    max-height: 100%;
+  }
+  .image-bar .icon-button {
+    width: 44px;
+    height: 44px;
+  }
 }
 .image-zoom .icon {
   width: 16px;
@@ -340,8 +360,39 @@ dialog::backdrop {
   }
 }
 @media not all and (min-width: 720px) {
-  .search-dialog {
+  .search-dialog[open] {
+    display: flex;
+    flex-direction: column;
     width: calc(100% - 24px);
+    margin-top: 5vh;
+    max-height: 88vh;
+    max-height: 88dvh;
+    overflow: hidden;
+  }
+  .search-dialog .search-header {
+    padding: 6px 14px 0;
+  }
+  .search-dialog .search-field {
+    margin: 4px 14px;
+  }
+  .search-dialog .search-status {
+    margin: 6px 0;
+    padding: 0 16px;
+  }
+  .search-dialog > :not(.search-results) {
+    flex-shrink: 0;
+  }
+  .search-dialog .search-results {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 8px 8px;
+  }
+  .search-dialog .search-results a {
+    padding: 12px 8px;
+  }
+  .search-dialog footer {
+    display: none;
   }
 }
 @media print {
@@ -489,4 +540,34 @@ dialog::backdrop {
   color: var(--muted);
   font-size: 12px;
   text-align: center;
+}
+
+.feed-dialog {
+  width: min(32rem, 92vw);
+  padding: 1.25rem;
+}
+.feed-dialog header,
+.feed-dialog > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+}
+.feed-dialog h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.feed-dialog a {
+  overflow-wrap: anywhere;
+}
+.feed-dialog button {
+  flex: none;
+  min-height: 44px;
+  color: inherit;
+  cursor: pointer;
+}
+.feed-dialog p {
+  margin: 0;
+  min-height: 1.5em;
 }

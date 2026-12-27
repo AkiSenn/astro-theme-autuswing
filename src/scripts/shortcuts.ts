@@ -1,3 +1,4 @@
+import { client } from './helpers';
 import { openDialog, closeDialog, restoreDialogFocus } from './dialogs';
 import { isEditableTarget, resolveChordTarget } from '../lib/shortcuts-logic';
 
@@ -76,13 +77,18 @@ export function initShortcuts() {
       return;
     }
 
-    if (document.querySelector('dialog[open]')) {
+    const activeDialog = document.querySelector<HTMLDialogElement>('dialog[open]');
+    if (activeDialog) {
+      if (e.key === '[' && activeDialog.matches('.contents-dialog')) {
+        e.preventDefault();
+        closeDialog(activeDialog);
+      }
       clearChord();
       return;
     }
 
     if (chordArmed) {
-      const destination = resolveChordTarget(e.key, pathMap);
+      const destination = resolveChordTarget(e.key, pathMap, client().root);
       clearChord();
       if (destination) {
         e.preventDefault();

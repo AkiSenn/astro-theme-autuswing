@@ -13,6 +13,8 @@ import '../styles/reading.css';
 import '../styles/pages.css';
 import '../styles/footer.css';
 import '../styles/overlays.css';
+import '../styles/reader-settings.css';
+import '../styles/bookmarks.css';
 import '../styles/motion.css';
 import { theme, preview, site } from '../site.config';
 import { layoutVariables } from '../lib/layout-options';
@@ -28,6 +30,7 @@ import ArticleContents from '../components/ArticleContents.astro';
 import ReadingSidebar from '../components/ReadingSidebar.astro';
 import Footer from '../components/Footer.astro';
 import Search from '../components/Search.astro';
+import ReaderSettings from '../components/ReaderSettings.astro';
 import ShortcutsDialog from '../components/ShortcutsDialog.astro';
 import Glyph from '../components/Glyph.astro';
 import appearance from '../scripts/appearance-init.js?raw';
@@ -145,6 +148,12 @@ const background = theme.backgrounds.length
       <Footer />
     </div>
     <div class="floating-tools" hidden>
+      {isArticle && (
+        <button type="button" class="reader-open icon-button js-control" aria-label={t('reader_settings')}
+          title={t('reader_settings')} aria-haspopup="dialog" aria-controls="reader-settings">
+          <span aria-hidden="true">Aa</span>
+        </button>
+      )}
       {showContents && (
         <button
           class="goto-toc icon-button js-control"
@@ -170,7 +179,33 @@ const background = theme.backgrounds.length
       </button>
     </div>
     {theme.search.enable && <Search />}
+    {isArticle && <ReaderSettings />}
+    <dialog id="bookmarks" aria-labelledby="bookmark-title" data-remove={t('bookmark_remove')} data-error={t('bookmark_error')}>
+      <header>
+        <h2 id="bookmark-title">{t('bookmark_list')}</h2>
+        <button type="button" class="icon-button" aria-label={t('close')} autofocus>×</button>
+      </header>
+      <p>{t('bookmark_local')}</p>
+      <p class="bookmark-empty">{t('bookmark_empty')}</p>
+      <ul></ul>
+      <p role="status" hidden></p>
+    </dialog>
     <ShortcutsDialog hasContents={showContents} />
+    {theme.feed.enable && (
+      <dialog class="feed-dialog" aria-labelledby="feed-title">
+        <header>
+          <h2 id="feed-title">{t('subscribe')}</h2>
+          <button class="icon-button" type="button" aria-label={t('close')} autofocus>×</button>
+        </header>
+        {['rss', 'atom'].map((format) => (
+          <div>
+            <a href={mountReference('/' + format + '.xml')}>{format === 'rss' ? 'RSS' : 'Atom'}</a>
+            <button type="button">{t('copy_link')}</button>
+          </div>
+        ))}
+        <p role="status"></p>
+      </dialog>
+    )}
     <dialog class="image-dialog" aria-label={t('image')}>
       <div class="image-stage">
         <button class="image-nav image-prev icon-button" type="button" aria-label={t('previous_image')} hidden>

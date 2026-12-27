@@ -58,6 +58,23 @@ const series = seriesGroup(all, post);
       <SurfaceWallpaper wallpaper={post.data.wallpaper} />
       <header class="article-header">
         <h1>{post.title}</h1>
+        <div class="bookmark-actions" hidden>
+          <button type="button" class="bookmark-toggle" aria-pressed="false"
+            data-path={mountPath(post.path)} data-title={post.title} data-date={post.dateLabel}
+            data-save={t('bookmark_save')} data-saved={t('bookmark_saved')}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 3h12v18l-6-4-6 4z" stroke-linejoin="round" />
+            </svg>
+            <span>{t('bookmark_save')}</span>
+          </button>
+          <button type="button" class="bookmark-open" aria-haspopup="dialog" aria-controls="bookmarks">
+            {t('bookmark_list')} <span></span>
+          </button>
+        </div>
+        <div class="reader-resume" hidden>
+          <button type="button">{t('reader_continue')} <span></span> ↓</button>
+          <button type="button" aria-label={t('reader_clear')} title={t('reader_clear')}>×</button>
+        </div>
         <div class="post-meta">
           <time datetime={post.date}>{post.dateLabel}</time>
           {theme.article.reading_time && (

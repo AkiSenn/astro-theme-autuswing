@@ -5,12 +5,23 @@ export type SearchItem = {
   categories: string[];
   excerpt: string;
   content: string;
+  anchors?: [number, number, string, boolean][];
 };
 export const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase();
+type Passage = { text: string; normal: string; id: string; heading: boolean };
+type Match = { item: SearchItem; terms: string[]; score: number; passage?: Passage };
+
 const prepared = new WeakMap<
   SearchItem,
-  { title: string; tags: string; content: string; body: string }
+  {
+    title: string;
+    tags: string;
+    content: string;
+    body: string;
+    passages: Passage[];
+  }
 >();
+
 function index(item: SearchItem) {
   let value = prepared.get(item);
   if (!value) {
@@ -20,6 +31,12 @@ function index(item: SearchItem) {
       tags: normalize([...item.tags, ...item.categories].join(' ')),
       content,
       body: content + ' ' + normalize(item.excerpt),
+      passages: (item.anchors || []).map(([start, end, id, heading]) => ({
+        text: item.content.slice(start, end),
+        normal: normalize(item.content.slice(start, end)),
+        id,
+        heading,
+      })),
     };
     prepared.set(item, value);
   }
@@ -30,63 +47,125 @@ const queryTerms = (query: string) => [
   ...new Set(normalize(query).trim().split(/\s+/).filter(Boolean)),
 ];
 
-export function search(items: SearchItem[], query: string, limit = 30) {
-  const terms = queryTerms(query);
-  if (!terms.length) return [];
-  return items
-    .map((item) => {
-      const { title, tags, body } = index(item);
-      const scores = terms.map(
-        (term) =>
-          (title.includes(term) ? 12 : 0) +
-          (tags.includes(term) ? 6 : 0) +
-          (body.includes(term) ? 1 : 0),
-      );
-      return { item, score: scores.every(Boolean) ? scores.reduce((a, b) => a + b, 0) : 0 };
-    })
-    .filter((x) => x.score)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((x) => x.item);
+function alternatives(term: string) {
+  // Keep commands and punctuation literal. Only relax a missing Chinese phrase.
+  if (/^[\u3400-\u9fff]{4,16}$/.test(term)) {
+    return Array.from({ length: term.length - 3 }, (_, i) => [
+      term.slice(0, i + 2),
+      term.slice(i + 2),
+    ]).sort(
+      ([a], [b]) => Math.abs(a.length * 2 - term.length) - Math.abs(b.length * 2 - term.length),
+    );
+  }
+  if (
+    /^[a-z0-9\u3400-\u9fff]+$/.test(term) &&
+    /[\u3400-\u9fff]/.test(term) &&
+    /[a-z0-9]/.test(term)
+  )
+    return [term.match(/[a-z0-9]+|[\u3400-\u9fff]+/g)!];
+  return [];
 }
 
-export function searchExcerpt(item: SearchItem, query: string, length = 140) {
-  const terms = queryTerms(query),
-    content = index(item).content;
+function closestHits(text: string, terms: string[]) {
+  const positions = terms.map((term) => text.indexOf(term));
+  if (!positions.length || positions.includes(-1)) return;
+  let best = { start: positions[0], width: Infinity, term: terms[0] };
+  while (true) {
+    const start = Math.min(...positions);
+    const first = positions.indexOf(start);
+    const end = Math.max(...positions.map((at, i) => at + terms[i].length));
+    if (end - start < best.width) best = { start, width: end - start, term: terms[first] };
+    if (terms.length === 1) break;
+    positions[first] = text.indexOf(terms[first], start + 1);
+    if (positions[first] < 0) break;
+  }
+  return best;
+}
+
+export function searchMatches(items: SearchItem[], query: string, limit = 30) {
+  const words = queryTerms(query);
+  if (!words.length) return [];
+  const choices = words.map(alternatives);
+  const phrase = normalize(query).trim().replace(/\s+/g, ' ');
+  const results: Match[] = [];
+  articles: for (const item of items) {
+    const { title, tags, body, content, passages } = index(item);
+    const weight = (term: string) =>
+      (title.includes(term) ? 12 : 0) +
+      (tags.includes(term) ? 6 : 0) +
+      (body.includes(term) ? 1 : 0);
+    const terms: string[] = [];
+    let score = 0;
+    for (const [i, word] of words.entries()) {
+      const exact = weight(word);
+      if (exact) {
+        terms.push(word);
+        score += exact;
+      } else {
+        const split = choices[i].find((parts) => parts.every(weight));
+        if (!split) continue articles;
+        terms.push(...split);
+        score += 0.5;
+      }
+    }
+    const unique = [...new Set(terms)];
+    let passage: Passage | undefined;
+    let best = 0;
+    const whole = content.includes(phrase);
+    for (const part of passages) {
+      const text = part.normal;
+      if (whole && !text.includes(phrase)) continue;
+      const hits = closestHits(text, unique);
+      if (!hits) continue;
+      const rank = (part.heading ? 1 : 0) + 1 / hits.width;
+      if (rank > best) {
+        passage = part;
+        best = rank;
+      }
+    }
+    const bonus = title.includes(phrase) ? 3 : whole ? 1 : passage ? 0.25 : 0;
+    results.push({ item, terms: unique, score: score + bonus, passage });
+  }
+  return results.sort((a, b) => b.score - a.score).slice(0, limit);
+}
+
+export function search(items: SearchItem[], query: string, limit = 30) {
+  return searchMatches(items, query, limit).map(({ item }) => item);
+}
+
+export function matchPreview(match: Match, length = 140) {
+  const { item, passage, terms } = match;
+  const text = passage?.text || item.content;
+  const content = passage?.normal || index(item).content;
   const size = Math.max(1, Math.floor(length));
-  const hits = terms.map((term) => content.indexOf(term)).filter((at) => at >= 0);
-  if (!hits.length) return (item.excerpt || item.content).slice(0, size);
-  const before = Math.floor(size / 3);
-  // 只比较每个查询词的首个命中窗口，不为高频词枚举整篇文章的所有出现位置。
-  const anchor = hits.reduce((best, at) => {
-    const score = (position: number) => {
-      const window = content.slice(
-        Math.max(0, position - before),
-        Math.max(0, position - before) + size,
-      );
-      return terms.filter((term) => window.includes(term)).length;
-    };
-    return score(at) > score(best) || (score(at) === score(best) && at < best) ? at : best;
-  }, hits[0]);
-  let low = Math.min(anchor, item.content.length);
+  const hits = closestHits(
+    content,
+    terms.filter((term) => content.includes(term)),
+  );
+  if (!hits) return (item.excerpt || text).slice(0, size);
+  const { start: anchor, term: anchorTerm, width } = hits;
+  const before = Math.floor(Math.min(size / 3, width <= size ? size - width : size / 3));
+  let low = Math.min(anchor, text.length);
   const around = (position: number) =>
-    item.content.slice(Math.max(0, position - before), Math.max(0, position - before) + size);
-  const anchorTerm = terms.find((term) => content.indexOf(term) === anchor)!;
+    text.slice(Math.max(0, position - before), Math.max(0, position - before) + size);
   // 常见文本只规范化短窗口；连字等造成位置偏移时才回查原文，不保存全文逐字映射。
   if (!normalize(around(low)).includes(anchorTerm)) {
     low = 0;
-    let high = item.content.length;
+    let high = text.length;
     while (low < high) {
       const middle = Math.floor((low + high) / 2);
-      if (normalize(item.content.slice(0, middle)).length < anchor) low = middle + 1;
+      if (normalize(text.slice(0, middle)).length < anchor) low = middle + 1;
       else high = middle;
     }
   }
   let start = Math.max(0, low - before),
-    end = Math.min(item.content.length, start + size);
-  if (start > 0 && /[\uDC00-\uDFFF]/.test(item.content[start])) start--;
-  if (end < item.content.length && /[\uDC00-\uDFFF]/.test(item.content[end])) end++;
-  return (
-    (start ? '…' : '') + item.content.slice(start, end) + (end < item.content.length ? '…' : '')
-  );
+    end = Math.min(text.length, start + size);
+  if (start > 0 && /[\uDC00-\uDFFF]/.test(text[start])) start--;
+  if (end < text.length && /[\uDC00-\uDFFF]/.test(text[end])) end++;
+  return (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+}
+
+export function searchExcerpt(item: SearchItem, query: string, length = 140) {
+  const match = searchMatches([item], query)[0] || { item, terms: queryTerms(query), score: 0 };
+  return matchPreview(match, length);
 }

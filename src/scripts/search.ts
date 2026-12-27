@@ -1,4 +1,4 @@
-import { search, searchExcerpt, normalize, type SearchItem } from '../lib/search';
+import { searchMatches, matchPreview, normalize, type SearchItem } from '../lib/search';
 import { client } from './helpers';
 import { openDialog, closeDialog, restoreDialogFocus } from './dialogs';
 
@@ -106,7 +106,7 @@ export function initSearch() {
     }
     node.append(document.createTextNode(value.slice(cursor)));
   }
-  async function run() {
+  async function run(openFirst = false) {
     const current = ++generation,
       query = input.value.trim(),
       terms = normalize(query).split(/\s+/).filter(Boolean);
@@ -120,22 +120,25 @@ export function initSearch() {
     try {
       const items = await load();
       if (current !== generation) return;
-      const results = search(items, query, config.searchLimit);
+      const results = searchMatches(items, query, config.searchLimit);
       status.textContent = results.length
         ? config.labels.search_results.replace('{n}', String(results.length))
         : config.labels.empty;
-      for (const item of results) {
+      for (const result of results) {
+        const { item, terms, passage } = result;
         const li = document.createElement('li'),
           a = document.createElement('a'),
           h = document.createElement('h3'),
           p = document.createElement('p');
-        a.href = item.url;
+        a.href = passage ? item.url + '#' + encodeURIComponent(passage.id) : item.url;
         highlight(h, item.title, terms);
-        highlight(p, searchExcerpt(item, query, config.searchOptions.excerpt_length), terms);
+        highlight(p, matchPreview(result, config.searchOptions.excerpt_length), terms);
         a.append(h, p);
         li.append(a);
         list.append(li);
       }
+      if (openFirst && dialog?.open && !dialog.dataset.closing && document.activeElement === input)
+        list.querySelector('a')?.click();
     } catch {
       if (current === generation) status.textContent = config.labels.error;
     }
@@ -148,6 +151,10 @@ export function initSearch() {
       : el;
     openDialog(dialog);
     input.focus();
+    if (input.value.trim() && !list.childElementCount) {
+      clearTimeout(timer);
+      void run();
+    }
     if (config.searchOptions.preload) load().catch(() => {});
   };
   document
@@ -159,6 +166,7 @@ export function initSearch() {
     if (e.target === dialog) closeDialog(dialog);
   });
   listen(dialog, 'close', () => {
+    generation++;
     const replaced = dialog.dataset.replaced === 'true';
     if (replaced) delete dialog.dataset.replaced;
     remember();
@@ -179,14 +187,35 @@ export function initSearch() {
       link.origin !== location.origin
     )
       return;
+    if (link.pathname === location.pathname && link.search === location.search) {
+      const id = decodeURIComponent(link.hash.slice(1));
+      const target = id && document.getElementById(id);
+      if (target && target.closest('.prose')) {
+        e.preventDefault();
+        if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+        trigger = target;
+        closeDialog(dialog, true);
+        if (location.hash !== link.hash) location.hash = link.hash;
+        else target.scrollIntoView({ block: 'start' });
+        document.dispatchEvent(new Event('autuswing:search-target'));
+        return;
+      }
+      closeDialog(dialog, true);
+      return;
+    }
     remember({ query: input.value, scrollTop: list.scrollTop, selected });
   });
   listen(input, 'input', () => {
     clearTimeout(timer);
+    generation++;
+    selected = -1;
+    list.replaceChildren();
+    status.textContent = input.value.trim() ? config.labels.loading : config.labels.search_hint;
     timer = setTimeout(run, 120);
   });
   listen(dialog, 'keydown', (event) => {
     const e = event as KeyboardEvent;
+    if (e.isComposing || e.key === 'Process') return;
     if (e.key === 'Escape') {
       e.preventDefault();
       closeDialog(dialog);
@@ -195,13 +224,18 @@ export function initSearch() {
     const links = [...list.querySelectorAll<HTMLAnchorElement>('a')];
     if (['ArrowDown', 'ArrowUp'].includes(e.key) && links.length) {
       e.preventDefault();
+      if (selected === -1 && e.key === 'ArrowUp') selected = 0;
       selected = (selected + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
       links.forEach((a, i) => a.classList.toggle('selected', i === selected));
       links[selected].scrollIntoView({ block: 'nearest' });
     }
-    if (e.key === 'Enter' && selected >= 0) {
+    if (e.key === 'Enter' && e.target === input && input.value.trim()) {
       e.preventDefault();
-      links[selected]?.click();
+      if (links.length) links[Math.max(0, selected)].click();
+      else {
+        clearTimeout(timer);
+        void run(true);
+      }
     }
   });
   listen(document, 'keydown', (event) => {

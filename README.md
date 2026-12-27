@@ -51,9 +51,10 @@
 - **外观与布局**：浅色 / 深色 / 跟随系统，支持自定义主色、字体栈、圆角，以及 `classic` / `editorial` / `compact` / `custom` 四种布局预设。
 - **三端阅读体验**：桌面首页完整侧栏、文章页迷你导航 + 独立停靠目录、平板与移动端自适应导航，尊重 `prefers-reduced-motion`。
 - **写作与内容**：`content/posts/` 写文章、`content/pages/` 写独立页（如 `about.md`），提供 `new-post` 短编号模板、草稿隔离、`dev:drafts` 本地草稿预览、GitHub 风格语义提示框（`[!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]`）、图片自动图注、代码块一键换行与系列文章章节导航。
+- **收藏与续读**：在标题下收藏文章，从首页「稍后阅读」打开清单，或点击文章卡片上的进度直接续读。Aa 可调排版、进入专注模式。记录保存在当前浏览器。
 - **快捷键与阅读辅助**：内置 2px 阅读进度条、按 `?` 呼出键盘快捷键速查（`/` 搜索、`t` 切换日夜、`[` 折叠目录、`g h/a/t` 快速跳转）、相册级图片灯箱（`← / →` 翻图、图注与 1:1 缩放）与智能加权相关文章推荐卡片。
 - **数学公式**：构建时 KaTeX 渲染，自动检测含公式页面，仅在需要时引入本地样式与字体。
-- **搜索与订阅**：按需加载的静态全文搜索（`/search.json`）、带 XSLT 森林绿浏览器订阅页的 RSS（`/rss.xml`）与 Atom（`/atom.xml`）、Sitemap、构建时文章专属 OG 分享卡片（`/og/<id>.png`）、JSON-LD 与可选自定义 301 重定向。
+- **搜索与订阅**：按需加载的静态全文搜索（`/search.json`，支持中文连输、高亮预览和段落跳转）、带 XSLT 森林绿浏览器订阅页的 RSS（`/rss.xml`）与 Atom（`/atom.xml`）、Sitemap、构建时文章专属 OG 分享卡片（`/og/<id>.png`）、JSON-LD 与可选自定义 301 重定向。
 - **评论与扩展**：内置 Giscus、Utterances、Disqus、Waline、Twikoo、Valine 六种评论适配器，以及可选 Vercount 访问计数与 GA / 百度统计 / Cloudflare Web Analytics（预览构建自动隔离）。
 - **开箱即用的双语配置**：全部配置文件采用 YAML 格式并自带中英文逐项注释，修改即生效。
 
