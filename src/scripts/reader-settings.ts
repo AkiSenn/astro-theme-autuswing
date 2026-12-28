@@ -2,7 +2,7 @@ import { closeDialog, openDialog, restoreDialogFocus } from './dialogs';
 import { focusDialogTarget } from './legacy-dialog';
 import { client } from './helpers';
 
-type Position = { block: number; fraction: number; progress: number };
+import { valid, type Position } from '../lib/reading-data';
 type ReadingHistory = Record<string, Position>;
 
 function position(prose: HTMLElement): Position {
@@ -29,12 +29,6 @@ function restore(prose: HTMLElement, saved: Position) {
   scrollBy(0, box.top + offset * box.height - innerHeight * 0.32);
 }
 
-function valid(saved?: Position): saved is Position {
-  return !!saved && Number.isInteger(saved.block) && saved.block >= 0 &&
-    Number.isFinite(saved.fraction) && saved.fraction >= 0 && saved.fraction <= 1 &&
-    Number.isFinite(saved.progress) && saved.progress > 0 && saved.progress < 1;
-}
-
 const resumeHash = '#autuswing-resume';
 
 export function initReaderSettings() {
@@ -59,6 +53,7 @@ export function initReaderSettings() {
     refresh();
     window.addEventListener('pageshow', refresh);
     window.addEventListener('storage', refresh);
+    window.addEventListener('autuswing:import', refresh);
   }
   const dialog = document.querySelector<HTMLDialogElement>('#reader-settings');
   const opener = document.querySelector<HTMLButtonElement>('.reader-open');
@@ -230,6 +225,18 @@ export function initReaderSettings() {
   }
 
   showResume();
+  window.addEventListener('autuswing:import', () => {
+    protecting = true;
+    intentY = undefined;
+    resume.hidden = true;
+    const next = read<Record<string, unknown>>('settings');
+    remember.checked = next.remember !== false;
+    preserve(() => {
+      for (const control of controls) control.value = String(next[control.name] ?? '0');
+      apply();
+    });
+    if (!location.hash) showResume();
+  });
 
   function updateHistory(current?: Position) {
     const history = read<ReadingHistory>('history');

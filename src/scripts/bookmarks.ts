@@ -1,7 +1,9 @@
 import { client, toast } from './helpers';
 import { openDialog, closeDialog, restoreDialogFocus } from './dialogs';
+import { offlineAvailable, offlineRequest } from './offline-reading';
 
-type Bookmark = { path: string; title: string; date: string };
+import type { Bookmark } from '../lib/reading-data';
+import { initTransfer } from './reading-transfer';
 
 export function initBookmarks() {
   const opener = document.querySelector<HTMLButtonElement>('.bookmark-open');
@@ -16,6 +18,78 @@ export function initBookmarks() {
   const status = panel.querySelector<HTMLElement>('[role=status]')!;
   const empty = panel.querySelector<HTMLElement>('.bookmark-empty')!;
   const key = 'autuswing:bookmarks:' + client().root;
+  const labels = client().labels as Record<string, string>;
+  const hint = panel.querySelector<HTMLElement>('.offline-bookmark-hint');
+  let available = new Set<string>(), downloaded = new Map<string, number>();
+  const pending = new Set<string>();
+  let offlineLoaded = false;
+  const pathKey = (path: string) => new URL(path, location.origin).pathname;
+  function announce(message: string) {
+    status.hidden = false;
+    status.textContent = message;
+    if (!panel.open) toast(message);
+  }
+  async function syncOffline() {
+    if (!offlineAvailable()) { offlineLoaded = false; return; }
+    try {
+      const result = await offlineRequest('list');
+      available = new Set(result.available || []);
+      downloaded = new Map((result.copies || []).map(copy => [copy.path, copy.external]));
+      offlineLoaded = true;
+      list.querySelectorAll<HTMLButtonElement>('.bookmark-download').forEach(renderOfflineButton);
+      if (hint) hint.hidden = !available.size;
+    } catch { offlineLoaded = false; }
+  }
+  function renderOfflineButton(button: HTMLButtonElement) {
+    const path = button.dataset.path!;
+    button.hidden = !offlineLoaded || !available.has(path);
+    if (button.parentElement) button.parentElement.hidden = button.hidden;
+    button.disabled = pending.has(path);
+    const saved = downloaded.has(path);
+    button.textContent = pending.has(path)
+      ? labels.offline_reading_saving
+      : saved ? labels.offline_reading_remove : labels.offline_reading_download;
+    button.setAttribute('aria-label', button.textContent + ' · ' + button.dataset.title);
+    const state = button.parentElement?.querySelector<HTMLElement>('.bookmark-offline-state');
+    if (state) {
+      state.hidden = !saved;
+      state.textContent = downloaded.get(path) ? labels.offline_reading_partial : labels.offline_reading_saved;
+    }
+  }
+  async function toggleOffline(button: HTMLButtonElement) {
+    const path = button.dataset.path!;
+    const deleting = downloaded.has(path);
+    if (pending.has(path)) return;
+    pending.add(path);
+    renderOfflineButton(button);
+    try {
+      const result = await offlineRequest(deleting ? 'remove' : 'save', path);
+      if (deleting) downloaded.delete(path);
+      else downloaded.set(path, result.external || 0);
+      announce(deleting ? labels.offline_reading_remove : result.external ? labels.offline_reading_partial : labels.offline_reading_saved);
+    } catch { announce(deleting ? labels.offline_reading_delete_error : labels.offline_reading_error); }
+    finally {
+      pending.delete(path);
+      list.querySelectorAll<HTMLButtonElement>('.bookmark-download').forEach(renderOfflineButton);
+    }
+  }
+  async function removeBookmark(path: string) {
+    const normal = pathKey(path);
+    if (pending.has(normal)) return false;
+    if (offlineAvailable()) {
+      try {
+        const result = await offlineRequest('list');
+        if (result.copies?.some(copy => copy.path === normal)) {
+          await offlineRequest('remove', normal);
+          downloaded.delete(normal);
+        }
+      } catch {
+        // Do not orphan a known downloaded article if deletion itself failed.
+        if (downloaded.has(normal)) { announce(labels.offline_reading_delete_error); return false; }
+      }
+    }
+    return change(path);
+  }
 
   function read(): Bookmark[] {
     const items = JSON.parse(localStorage.getItem(key) || '[]');
@@ -78,23 +152,41 @@ export function initBookmarks() {
       remove.type = 'button';
       remove.textContent = panel.dataset.remove!;
       remove.setAttribute('aria-label', remove.textContent + ' · ' + title);
-      remove.onclick = () => {
-        if (!change(path)) return;
-        const buttons = list.querySelectorAll('button');
+      remove.className = 'bookmark-remove';
+      remove.onclick = async () => {
+        if (!await removeBookmark(path)) return;
+        const buttons = list.querySelectorAll<HTMLButtonElement>('.bookmark-remove');
         (buttons[index] || buttons[index - 1] || close).focus();
       };
-      row.append(link, remove);
+      const actions = document.createElement('div');
+      actions.className = 'bookmark-row-actions';
+      const download = document.createElement('button');
+      const state = document.createElement('span');
+      state.className = 'bookmark-offline-state';
+      download.type = 'button';
+      download.className = 'bookmark-download';
+      download.dataset.path = pathKey(path);
+      download.dataset.title = title;
+      download.onclick = () => void toggleOffline(download);
+      actions.append(download, state);
+      row.append(link, remove, actions);
       list.append(row);
+      renderOfflineButton(download);
     });
+    if (!hint) return;
+    hint.hidden = !offlineLoaded || !available.size;
+    void syncOffline();
   }
 
   if (toggle && current) {
     toggle.onclick = () => {
       const { path, title, date } = current as Bookmark;
-      change(path, toggle.getAttribute('aria-pressed') === 'true' ? undefined : { path, title, date });
+      if (toggle.getAttribute('aria-pressed') === 'true') void removeBookmark(path);
+      else change(path, { path, title, date });
     };
     toggle.parentElement!.hidden = false;
   }
+  initTransfer(panel, client().root, refresh);
   opener.hidden = false;
   opener.onclick = () => {
     openDialog(panel);
@@ -106,6 +198,9 @@ export function initBookmarks() {
   });
   panel.addEventListener('close', () => restoreDialogFocus(opener));
   window.addEventListener('pageshow', refresh);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (panel.open) refresh();
+  });
   window.addEventListener('storage', (event) => {
     if (!event.key || event.key === key) refresh();
   });

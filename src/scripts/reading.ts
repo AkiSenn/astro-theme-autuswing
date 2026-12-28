@@ -117,14 +117,22 @@ export function initReading() {
     }
     return adjusted;
   }
-  function follow(recheck = true) {
-    if (disposed || followPending) return;
+  const dialogOpen = () => panes.some((pane) => pane.hasAttribute('open'));
+  function follow(rechecks = 1) {
+    if (disposed) return;
+    if (followPending) {
+      if (rechecks < 2) return;
+      if (followFrame !== undefined) cancelAnimationFrame(followFrame);
+    }
     followPending = true;
     followFrame = requestAnimationFrame(() => {
       followFrame = undefined;
       followPending = false;
-      // WebKit may clamp the first scroll before the opened dialog finishes layout.
-      if (!disposed && followCurrentChapter() && recheck) follow(false);
+      if (disposed) return;
+      const adjusted = followCurrentChapter();
+      // WebKit can restore the previous dialog offset after its first visible frame.
+      if (rechecks > 0 && (adjusted || dialogOpen()))
+        follow(rechecks - 1);
     });
   }
   function updateTools(y = scrollY) {
@@ -206,7 +214,7 @@ export function initReading() {
     // 关闭旧 Dialog 后，焦点恢复前必须同步显示目录入口。
     updateTools();
     invalidate();
-    follow();
+    follow(dialogOpen() ? 2 : 1);
   });
   if (groups.size || progressBar) {
     if (contentRoot && 'ResizeObserver' in window) {

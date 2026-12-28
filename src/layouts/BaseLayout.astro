@@ -15,6 +15,7 @@ import '../styles/footer.css';
 import '../styles/overlays.css';
 import '../styles/reader-settings.css';
 import '../styles/bookmarks.css';
+import '../styles/article-references.css';
 import '../styles/motion.css';
 import { theme, preview, site } from '../site.config';
 import { layoutVariables } from '../lib/layout-options';
@@ -186,6 +187,24 @@ const background = theme.backgrounds.length
         <button type="button" class="icon-button" aria-label={t('close')} autofocus>×</button>
       </header>
       <p>{t('bookmark_local')}</p>
+      <details class="reading-transfer" data-labels={JSON.stringify(Object.fromEntries(
+        ['merging','replacing','defaults','keep','use','replace','merge','done','failed','site','invalid','offline','changed']
+          .map(key => [key, t('transfer_' + key)])
+      ))}>
+        <summary>{t('transfer_title')}</summary>
+        <p>{t('transfer_desc')}</p>
+        <button class="transfer-export" type="button">{t('transfer_export')}</button>
+        <button class="transfer-import" type="button">{t('transfer_import')}</button>
+        <input type="file" accept=".json,application/json" hidden />
+        <div class="transfer-preview" hidden>
+          <output aria-live="polite" tabindex="-1"></output>
+          <label><input type="checkbox" /> {t('transfer_overwrite')}</label>
+          <button class="transfer-apply" type="button">{t('transfer_merge')}</button>
+          <button class="transfer-cancel" type="button">{t('transfer_cancel')}</button>
+        </div>
+        <p class="transfer-status" aria-live="polite" tabindex="-1"></p>
+      </details>
+      <p class="offline-bookmark-hint" hidden>{t('offline_reading_hint')}</p>
       <p class="bookmark-empty">{t('bookmark_empty')}</p>
       <ul></ul>
       <p role="status" hidden></p>

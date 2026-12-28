@@ -1,0 +1,66 @@
+.reference-preview-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 32px;
+  color: var(--green);
+  margin-left: 2px;
+  border-radius: 50%;
+  font-size: 14px;
+  vertical-align: middle;
+  line-height: 1;
+}
+@media (pointer: coarse) {
+  .reference-preview-button { min-width: 44px; min-height: 44px; }
+}
+.reference-preview-button:hover,
+.reference-preview-button:focus-visible { background: var(--green-soft); }
+.reference-hover {
+  position: fixed;
+  z-index: 150;
+  width: min(320px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 22px rgb(0 0 0 / .15);
+  border-radius: 12px;
+  font-size: 14px;
+  pointer-events: none;
+}
+.reference-hover[hidden] { display: none; }
+.reference-hover strong, .reference-hover span { display: block; }
+.reference-hover span { color: var(--muted); margin-top: 6px; line-height: 1.5; }
+#article-reference-dialog {
+  width: min(460px, calc(100% - 32px));
+  padding: 20px;
+}
+#article-reference-dialog header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+}
+#article-reference-dialog h2 { margin: 0; font-size: 20px; }
+#article-reference-dialog header button { min-width: 44px; min-height: 44px; font-size: 24px; }
+#article-reference-dialog .reference-open {
+  display: inline-block;
+  padding: 10px 0;
+  color: var(--green);
+}
+.article-backlinks {
+  margin: 24px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--autuswing-radius);
+}
+.article-backlinks h2 { margin: 0 0 12px; font-size: 20px; }
+.article-backlinks ul { margin: 0; padding-left: 20px; }
+.article-backlinks li { margin-bottom: 12px; }
+.article-backlinks li:last-child { margin-bottom: 0; }
+.article-backlinks p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.article-backlinks a { color: var(--green); overflow-wrap: anywhere; }
+@media print {
+  .reference-preview-button, .reference-hover, #article-reference-dialog { display: none; }
+}

@@ -82,8 +82,15 @@ try {
     await open();
     await row('part-0-2').waitFor();
     assert.equal(await parent.getAttribute('aria-expanded'), 'true');
-    if (!dock) await page.keyboard.press('Escape');
-    await go('part-22-2');
+    if (dock) await go('part-22-2');
+    else {
+      await row('part-22-2').tap();
+      await page.locator('#part-22-2:focus').waitFor();
+    }
+    const beforeJump = await page.evaluate(() => {
+      scrollBy(0, 240);
+      return scrollY;
+    });
     await open();
     await page.waitForFunction((selector) => {
       const pane = document.querySelector(selector);
@@ -97,9 +104,11 @@ try {
     await page.goBack();
     await page.waitForURL(url + '#part-22-2');
     await row('part-22-2').and(page.locator('[aria-current="location"]')).waitFor({ state: 'attached' });
+    await page.waitForFunction((y) => Math.abs(scrollY - y) <= 1, beforeJump);
     await page.goForward();
     await page.waitForURL(url + '#part-22-3');
     await row('part-22-3').and(page.locator('[aria-current="location"]')).waitFor({ state: 'attached' });
+    if (!dock) await page.locator('#part-22-3:focus').waitFor();
     assert.ok(await page.locator('.reading-progress').evaluate((el) =>
       Number(el.style.getPropertyValue('--reading-progress')) > 0.8));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

@@ -8,6 +8,7 @@ import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { deploymentFor, mountPath, unmountPath } from '../src/lib/deployment.mjs';
 import { fileManifest, inputManifest, readOutputPolicy, sha256 } from './file-manifest.mjs';
 import { pwaReleaseId, serviceWorker } from '../src/lib/service-worker.mjs';
+import { offlineArticles } from './offline-articles.mjs';
 import { verifyMediaCompatibility } from './css-media-compat.mjs';
 import { finalizeRoutePrecedence } from './route-precedence.mjs';
 export function staticArtifacts({ markdownProcessor }) {
@@ -65,12 +66,15 @@ export function staticArtifacts({ markdownProcessor }) {
           to: mountPath(to, deployment),
           status,
         }));
+        const offlineContract = JSON.parse(await fs.readFile(path.join(projectRoot, '.astro/autuswing-content.json'), 'utf8'));
+        const articles = theme.pwa.enable ? await offlineArticles(root, deployment, offlineContract.entries) : {};
         // Version the actual emitted offline bytes, after Astro has completed.
         await write(
           'sw.js',
           serviceWorker(await fs.readFile(path.join(root, 'offline.html')), theme.pwa.enable, {
             deployment,
             release: pwaReleaseId(inputs),
+            articles,
             routes: [
               ...manifest.map(route => route.path),
               ...historical.map(route => route.from),

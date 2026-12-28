@@ -2,6 +2,7 @@ import { initAppearance } from './appearance';
 import { initResponsive } from './responsive';
 import { initSearch } from './search';
 import { initBookmarks } from './bookmarks';
+import { initArticleReferences } from './article-references';
 import { initReaderSettings } from './reader-settings';
 import { initReading } from './reading';
 import { initMedia } from './media';
@@ -16,6 +17,7 @@ for (const init of [
   initDialogs,
   initReaderSettings,
   initBookmarks,
+  initArticleReferences,
   initReading,
   initResponsive,
   initSearch,

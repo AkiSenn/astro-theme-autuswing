@@ -1,0 +1,84 @@
+import { chromium, expect } from '@playwright/test';
+import { createPreviewServer } from '../scripts/preview.mjs';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+
+const [article, referenceTarget, expectedImage] = process.argv.slice(2);
+if (!article) throw new Error('Usage: node tests/offline-references-browser.mjs /article/ [/reference-target/] [image-selector]');
+const build = JSON.parse(await fs.readFile('.astro/autuswing-build.json', 'utf8'));
+const base = build.basePath;
+const mount = route => base === '/' ? route : base.slice(0,-1) + route;
+const server = await createPreviewServer('dist', base);
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const origin = 'http://127.0.0.1:' + server.address().port;
+let browser;
+try {
+  browser = await chromium.launch({ channel: 'msedge' });
+  const context = await browser.newContext({ serviceWorkers: 'allow' });
+  const page = await context.newPage();
+  await page.goto(origin + mount(article));
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const title = await page.locator('article h1').innerText();
+  const labels = await page.evaluate(() => JSON.parse(document.querySelector('#autuswing-config').textContent).labels);
+  const readingCaches = () => page.evaluate(async () =>
+    (await caches.keys()).filter(key => key.includes('-reading-v1-')));
+  assert.equal((await readingCaches()).length, 0);
+  if (referenceTarget) {
+    const link = page.locator('.prose a').filter({hasText:'Read related article'});
+    await expect(link).toHaveCount(1);
+    await link.hover();
+    await expect(page.locator('.reference-hover')).toContainText('Related fixture');
+    await page.locator('.reference-preview-button').first().focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#article-reference-dialog')).toBeVisible();
+    await expect(page.locator('#article-reference-title')).toHaveText('Related fixture');
+    await expect(page.locator('.reference-excerpt')).toContainText('Preview description');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#article-reference-dialog')).not.toBeVisible();
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('.reference-preview-button').first().click();
+    await expect(page.locator('#article-reference-dialog')).toBeVisible();
+    await page.locator('#article-reference-dialog header button').click();
+    await link.click();
+    await expect(page).toHaveURL(origin + mount(referenceTarget));
+    await expect(page.locator('.article-backlinks')).toContainText(title);
+    await page.locator('.article-backlinks a').click();
+    await expect(page).toHaveURL(origin + mount(article));
+    console.log('PASS reference hover, keyboard and narrow-screen preview, original navigation and backlink');
+  }
+  await page.locator('.bookmark-toggle').click();
+  await page.locator('.bookmark-open').click();
+  const button=page.locator('.bookmark-download');
+  await expect(button).toBeVisible();
+  await expect(button).toHaveText(labels.offline_reading_download);
+  assert.equal((await readingCaches()).length, 0, 'normal bookmark must not cache');
+  await button.click();
+  await expect(button).toHaveText(labels.offline_reading_remove, {timeout: 60000});
+  await expect(page.locator('.bookmark-offline-state')).toBeVisible();
+  const saved=await readingCaches();
+  assert.equal(saved.length,1);
+  console.log('PASS intentional offline download and completed state');
+  await context.setOffline(true);
+  await page.goto(origin + base);
+  const cachedLink=page.locator('#offline-reading-list a');
+  await expect(cachedLink).toHaveCount(1);
+  await expect(cachedLink).toHaveText(title);
+  await cachedLink.click();
+  await expect(page.locator('article h1')).toHaveText(title);
+  await expect(page.locator('.prose')).toBeVisible();
+  if(expectedImage) await expect.poll(()=>page.locator(expectedImage).first().evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  await page.locator('.bookmark-open').click();
+  await expect(button).toHaveText(labels.offline_reading_remove);
+  console.log('PASS actual network-offline article, image and bookmark controls');
+  await button.click();
+  await expect(button).toHaveText(labels.offline_reading_download);
+  assert.equal((await readingCaches()).length,0);
+  await page.goto(origin+base);
+  await expect(page.locator('#offline-reading-list a')).toHaveCount(0);
+  console.log('PASS offline deletion and cache reclamation');
+  await context.close();
+} finally {
+  await browser?.close();
+  await new Promise(resolve=>server.close(resolve));
+}

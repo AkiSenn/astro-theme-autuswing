@@ -1,5 +1,5 @@
 import { openDialog, closeDialog, restoreDialogFocus } from './dialogs';
-import { isLegacyDialog } from './legacy-dialog';
+import { focusDialogTarget, isLegacyDialog } from './legacy-dialog';
 import { contentsMotion } from './contents-motion';
 
 type LegacyMediaQuery = {
@@ -60,6 +60,42 @@ export function initResponsive() {
     target.addEventListener(name, handler, options);
     subscriptions.push(() => target.removeEventListener(name, handler, options));
   };
+  // Chromium can return to the fragment instead of the line read after it.
+  if (window.navigation && dialog) {
+    const departures = new WeakMap<NavigationHistoryEntry, { y: number; height: number }>();
+    listen(document, 'click', (event) => {
+      const click = event as MouseEvent;
+      if (click.defaultPrevented || click.button || click.metaKey || click.ctrlKey ||
+          click.shiftKey || click.altKey || !(click.target instanceof Element)) return;
+      const link = click.target.closest<HTMLAnchorElement>('a.toc-link');
+      const entry = window.navigation.currentEntry;
+      if (link && entry && location.hash && link.hash !== location.hash)
+        departures.set(entry, { y: scrollY, height: document.documentElement.scrollHeight });
+    });
+    listen(window, 'popstate', () => {
+      const entry = window.navigation.currentEntry;
+      if (!entry) return;
+      const saved = departures.get(entry);
+      departures.delete(entry);
+      requestAnimationFrame(() => {
+        if (disposed || window.navigation.currentEntry !== entry) return;
+        if (saved && document.documentElement.scrollHeight === saved.height && scrollY !== saved.y)
+          scrollTo(0, saved.y);
+
+        // Forward can leave Tab anchored to the previous chapter.
+        const heading = '.prose :is(h2,h3,h4,h5,h6)';
+        const focused = document.activeElement;
+        if (!focused?.matches(heading)) return;
+        const target = document.querySelector<HTMLElement>(heading + ':target');
+        if (!target || target === focused) return;
+        const box = target.getBoundingClientRect();
+        if (box.top >= 0 && box.top < innerHeight) {
+          if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+          focusDialogTarget(target);
+        }
+      });
+    });
+  }
   const onMedia = (query: MediaQueryList, handler: () => void) => {
     if (typeof query.addEventListener === 'function') {
       query.addEventListener('change', handler);

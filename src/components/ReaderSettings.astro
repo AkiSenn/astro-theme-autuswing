@@ -1,11 +1,7 @@
 ---
 import { translate } from '../lib/i18n';
 const t = translate();
-const controls = [
-  { id: 'font', values: [0, 15, 16, 17, 18, 19, 20, 22, 24] },
-  { id: 'spacing', values: [0, 1.5, 1.65, 1.8, 1.9, 2, 2.2] },
-  { id: 'width', values: [0, 640, 720, 800, 880, 960, 1040] },
-];
+import { controls } from '../lib/reading-data';
 ---
 <dialog id="reader-settings" aria-labelledby="reader-title">
   <header>

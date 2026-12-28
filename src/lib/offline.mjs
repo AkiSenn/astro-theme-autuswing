@@ -11,6 +11,6 @@ export function offlineDocument(
   language = site.language,
 ) {
   const labels = language.toLowerCase().startsWith('en') ? en : zh;
-  return `<!doctype html><html lang="${escapeAttribute(language)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${escapeText(labels.offline_title)} · ${escapeText(author)}</title><style>body{font:18px/1.8 system-ui;max-width:40em;margin:15vh auto;padding:24px;background:#f5f4f0;color:#244638}a{color:inherit}</style><h1>${escapeText(labels.offline_title)}</h1><p>${escapeText(labels.offline_description)}</p><a href="${escapeAttribute(home)}">${escapeText(labels.back_home)}</a></html>`;
+  return `<!doctype html><html lang="${escapeAttribute(language)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${escapeText(labels.offline_title)} · ${escapeText(author)}</title><style>body{font:18px/1.8 system-ui;max-width:40em;margin:15vh auto;padding:24px;background:#f5f4f0;color:#244638}a{color:inherit}</style><h1>${escapeText(labels.offline_title)}</h1><p>${escapeText(labels.offline_description)}</p><section id="offline-reading-list"></section><a href="${escapeAttribute(home)}">${escapeText(labels.back_home)}</a></html>`;
 }
 export const offlineHtml = offlineDocument();
