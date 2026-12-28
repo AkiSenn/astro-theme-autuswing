@@ -31,11 +31,16 @@ export function initSearch() {
   // Search is an overlay, so its query is not encoded in the page URL. Keep
   // only this small UI snapshot on the source history entry, for a cold back
   // navigation where the browser cannot restore the document from BFCache.
-  const navigation = window.navigation;
+  // Older Safari has no Navigation API. Keep the same per-entry lifetime
+  // with History state, including when the document must be loaded again.
+  const navigation = window.navigation?.activation ? window.navigation : undefined;
+  function entryState() {
+    return navigation ? navigation.currentEntry?.getState() : history.state;
+  }
   type SearchSnapshot = { query: string; scrollTop: number; selected: number };
   function snapshot(): SearchSnapshot | undefined {
     try {
-      const value = navigation?.currentEntry?.getState()?.autuswingSearch;
+      const value = entryState()?.autuswingSearch;
       if (
         typeof value?.query === 'string' &&
         Number.isFinite(value.scrollTop) &&
@@ -46,14 +51,14 @@ export function initSearch() {
   }
   function remember(value?: SearchSnapshot) {
     try {
-      if (!navigation?.currentEntry) return;
-      const previous = navigation.currentEntry.getState();
-      if (previous != null && (typeof previous !== 'object' || Array.isArray(previous))) return;
+      const previous = entryState();
+      if (previous != null && Object.getPrototypeOf(previous) !== Object.prototype) return;
       if (!value && !previous?.autuswingSearch) return;
       const state = { ...previous };
       if (value) state.autuswingSearch = value;
       else delete state.autuswingSearch;
-      navigation.updateCurrentEntry({ state });
+      if (navigation) navigation.updateCurrentEntry({ state });
+      else history.replaceState(state, '');
     } catch {} // A restricted history API must not prevent normal navigation.
   }
   function load() {
@@ -160,6 +165,12 @@ export function initSearch() {
   document
     .querySelectorAll<HTMLElement>('.search-open')
     .forEach((button) => listen(button, 'click', () => open(button)));
+  // The mobile layout scrolls the list independently. Wider layouts scroll the dialog.
+  const resultsScroller = () => (list.scrollHeight > list.clientHeight ? list : dialog);
+  const selectResult = (links: HTMLAnchorElement[], index: number) => {
+    selected = index;
+    links.forEach((link, i) => link.classList.toggle('selected', i === selected));
+  };
   const closeButton = dialog.querySelector('.search-close');
   if (closeButton) listen(closeButton, 'click', () => closeDialog(dialog));
   listen(dialog, 'click', (e) => {
@@ -203,7 +214,9 @@ export function initSearch() {
       closeDialog(dialog, true);
       return;
     }
-    remember({ query: input.value, scrollTop: list.scrollTop, selected });
+    const links = [...list.querySelectorAll<HTMLAnchorElement>('a')];
+    selectResult(links, links.indexOf(link));
+    remember({ query: input.value, scrollTop: resultsScroller().scrollTop, selected });
   });
   listen(input, 'input', () => {
     clearTimeout(timer);
@@ -225,8 +238,10 @@ export function initSearch() {
     if (['ArrowDown', 'ArrowUp'].includes(e.key) && links.length) {
       e.preventDefault();
       if (selected === -1 && e.key === 'ArrowUp') selected = 0;
-      selected = (selected + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
-      links.forEach((a, i) => a.classList.toggle('selected', i === selected));
+      selectResult(
+        links,
+        (selected + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length,
+      );
       links[selected].scrollIntoView({ block: 'nearest' });
     }
     if (e.key === 'Enter' && e.target === input && input.value.trim()) {
@@ -254,17 +269,21 @@ export function initSearch() {
   });
   listen(window, 'pageshow', (e) => {
     const event = e as PageTransitionEvent;
-    if (event.persisted || navigation?.activation?.navigationType !== 'traverse') return;
+    if (event.persisted) return;
+    const traversal = navigation
+      ? navigation.activation?.navigationType === 'traverse'
+      : (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)
+          ?.type === 'back_forward' || performance.navigation?.type === 2;
+    if (!traversal) return;
     const saved = snapshot();
     if (!saved?.query.trim() || dialog.open) return;
     input.value = saved.query;
     open(document.querySelector<HTMLElement>('.search-open:not([hidden])'));
     void run().then(() => {
       if (!dialog.open || input.value !== saved.query) return;
-      list.scrollTop = saved.scrollTop;
+      resultsScroller().scrollTop = saved.scrollTop;
       const links = [...list.querySelectorAll<HTMLAnchorElement>('a')];
-      selected = Math.min(links.length - 1, Math.max(-1, saved.selected));
-      links.forEach((link, index) => link.classList.toggle('selected', index === selected));
+      selectResult(links, Math.min(links.length - 1, Math.max(-1, saved.selected)));
     });
   });
   const cleanup = () => {
