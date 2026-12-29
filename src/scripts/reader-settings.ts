@@ -239,6 +239,14 @@ export function initReaderSettings() {
   }
   window.addEventListener('autuswing:import', syncReaderSettings);
   window.addEventListener('storage', (event) => {
+    if (event.key === prefix + 'history') {
+      // Refresh the visible prompt and its click target without reopening a dismissed prompt.
+      if (event.storageArea === localStorage && !resume.hidden && !location.hash) {
+        resume.hidden = true;
+        showResume();
+      }
+      return;
+    }
     // A stale unchecked remember box would clear imported history on the next font change.
     if (event.key !== null && event.key !== prefix + 'settings') return;
     if (event.storageArea === localStorage) syncReaderSettings();
