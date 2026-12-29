@@ -77,15 +77,18 @@ export function initBookmarks() {
     const normal = pathKey(path);
     if (pending.has(normal)) return false;
     if (offlineAvailable()) {
+      let hasCopy = downloaded.has(normal);
       try {
         const result = await offlineRequest('list');
-        if (result.copies?.some(copy => copy.path === normal)) {
+        // The article button works before the bookmarks dialog has populated its cache.
+        hasCopy = !!result.copies?.some(copy => copy.path === normal);
+        if (hasCopy) {
           await offlineRequest('remove', normal);
           downloaded.delete(normal);
         }
       } catch {
         // Do not orphan a known downloaded article if deletion itself failed.
-        if (downloaded.has(normal)) { announce(labels.offline_reading_delete_error); return false; }
+        if (hasCopy) { announce(labels.offline_reading_delete_error); return false; }
       }
     }
     return change(path);
