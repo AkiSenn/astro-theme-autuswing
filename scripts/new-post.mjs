@@ -19,6 +19,16 @@ export function markdownFiles(dir) {
     : [];
 }
 
+function nextSeriesOrder(metadata, name) {
+  let highest = 0;
+  for (const { series, series_order: order } of metadata) {
+    if (typeof series !== 'string' || series.trim() !== name) continue;
+    if (Number.isSafeInteger(order) && order > highest) highest = order;
+  }
+  if (highest === Number.MAX_SAFE_INTEGER) throw new Error('Series order limit reached');
+  return highest + 1;
+}
+
 export function createPost({ root, title, template = 'post', series, now = new Date() }) {
   if (!title?.trim()) throw new Error('A nonempty title is required');
   if (!['post', 'tutorial', 'series'].includes(template)) throw new Error('Unknown template');
@@ -58,7 +68,10 @@ export function createPost({ root, title, template = 'post', series, now = new D
       .replace(/[. ]+$/, '')
       .slice(0, 80) || 'post';
   const target = path.join(root, 'content/posts', `${id}-${name}.md`);
-  const extra = series?.trim() ? `series: ${JSON.stringify(series.trim())}\nseries_order: 1\n` : '';
+  const nameOfSeries = series?.trim();
+  const extra = nameOfSeries
+    ? `series: ${JSON.stringify(nameOfSeries)}\nseries_order: ${nextSeriesOrder(metadata, nameOfSeries)}\n`
+    : '';
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(
     target,
@@ -89,12 +102,18 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     throw new Error(
       'Usage: npm run new-post -- "标题" [--template post|tutorial|series] [--series "系列名"]',
     );
-  console.log(
-    createPost({
-      root: fileURLToPath(new URL('../', import.meta.url)),
-      title: words.join(' '),
-      template,
-      series,
-    }),
-  );
+  const target = createPost({
+    root: fileURLToPath(new URL('../', import.meta.url)),
+    title: words.join(' '),
+    template,
+    series,
+  });
+  console.log(target);
+  // Keep stdout usable as a filename for scripts and editor integrations.
+  if (process.stderr.isTTY) {
+    const id = path.basename(target).split('-')[0];
+    console.error('草稿已保存。启动本地预览：npm run dev:drafts');
+    console.error(`默认地址：http://127.0.0.1:4322/${id}/ （端口以启动日志为准）`);
+    console.error('检查内容（含草稿）：npm run check:content -- --drafts');
+  }
 }
