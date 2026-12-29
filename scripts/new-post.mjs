@@ -62,11 +62,14 @@ export function createPost({ root, title, template = 'post', series, now = new D
       .padStart(length, '0');
   } while (ids.has(id) || reserved.has(id));
   const body = fs.readFileSync(path.join(root, 'templates', `${template}.md`), 'utf8');
-  const name =
-    title
-      .replace(/[<>:"/\\|?*\x00-\x1f]/g, '-')
-      .replace(/[. ]+$/, '')
-      .slice(0, 80) || 'post';
+  // Keep both the existing title limit and the filesystem's component byte budget.
+  const byteLimit = 255 - Buffer.byteLength(`${id}-.md`);
+  let name = '';
+  for (const char of title.replace(/[<>:"/\\|?*\x00-\x1f]/g, '-')) {
+    if (name.length + char.length > 80 || Buffer.byteLength(name + char) > byteLimit) break;
+    name += char;
+  }
+  name = name.replace(/[. ]+$/, '') || 'post';
   const target = path.join(root, 'content/posts', `${id}-${name}.md`);
   const nameOfSeries = series?.trim();
   const extra = nameOfSeries
