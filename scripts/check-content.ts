@@ -202,8 +202,9 @@ export async function checkContent({
         continue;
       }
       const target = aliases.get(pathname) || pathname;
-      const article = byUrl.get(target) || byUrl.get(target.replace(/\/$/, '') + '/');
-      if (hidden.has(target)) {
+      const directory = target.replace(/\/$/, '') + '/';
+      const article = byUrl.get(target) || byUrl.get(directory);
+      if (!article && (hidden.has(target) || hidden.has(directory))) {
         issue(file, `Link points to unpublished content: ${value}`, warn);
         continue;
       }
