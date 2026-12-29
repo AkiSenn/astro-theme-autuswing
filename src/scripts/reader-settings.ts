@@ -225,7 +225,7 @@ export function initReaderSettings() {
   }
 
   showResume();
-  window.addEventListener('autuswing:import', () => {
+  function syncReaderSettings() {
     protecting = true;
     intentY = undefined;
     resume.hidden = true;
@@ -236,6 +236,12 @@ export function initReaderSettings() {
       apply();
     });
     if (!location.hash) showResume();
+  }
+  window.addEventListener('autuswing:import', syncReaderSettings);
+  window.addEventListener('storage', (event) => {
+    // A stale unchecked remember box would clear imported history on the next font change.
+    if (event.key !== null && event.key !== prefix + 'settings') return;
+    if (event.storageArea === localStorage) syncReaderSettings();
   });
 
   function updateHistory(current?: Position) {
