@@ -153,9 +153,12 @@ export function initReaderSettings() {
 
   let protecting = !!location.hash;
   let intentY: number | undefined;
-  function protectAnchor() {
+  function protectPosition() {
     protecting = true;
     intentY = undefined;
+  }
+  function protectAnchor() {
+    protectPosition();
     resume.hidden = true;
     if (!location.hash) {
       showResume();
@@ -169,6 +172,15 @@ export function initReaderSettings() {
       });
     }
   }
+  // Re-selecting a chapter can scroll without a hashchange. Listen before the
+  // legacy contents dialog handles the click and scrolls the heading itself.
+  document.addEventListener('click', (event) => {
+    if (!location.hash || event.defaultPrevented || event.button || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+    if (link && link.hash === location.hash) protectAnchor();
+  }, true);
+  window.addEventListener('popstate', protectPosition);
   window.addEventListener('hashchange', protectAnchor);
   document.addEventListener('autuswing:search-target', protectAnchor);
   function readingIntent() {
@@ -196,6 +208,10 @@ export function initReaderSettings() {
     if (event.clientX >= document.documentElement.clientWidth) readingIntent();
   });
 
+  function movedAfterIntent() {
+    return intentY !== undefined && Math.abs(scrollY - intentY) > 4;
+  }
+
   function showResume() {
     const saved = read<ReadingHistory>('history')[path];
     if (!remember.checked || !valid(saved)) return;
@@ -209,9 +225,10 @@ export function initReaderSettings() {
     };
     if (location.hash === resumeHash && !document.getElementById(resumeHash.slice(1))) {
       window.addEventListener('pageshow', () => {
-        if (location.hash !== resumeHash || !protecting) return;
+        if (location.hash !== resumeHash) return;
         history.replaceState(history.state, '', location.pathname + location.search);
-        continueReading();
+        // A slow load can finish before the debounced scroll recorder runs.
+        if (protecting && !movedAfterIntent()) continueReading();
       }, { once: true });
     } else if (!location.hash) {
       resume.querySelector('span')!.textContent = Math.round(saved.progress * 100) + '%';
@@ -265,7 +282,7 @@ export function initReaderSettings() {
   function record() {
     clearTimeout(timer);
     // A gesture inside a wide code block or table may never scroll the article.
-    if (protecting && intentY !== undefined && Math.abs(scrollY - intentY) > 4) protecting = false;
+    if (protecting && movedAfterIntent()) protecting = false;
     if (protecting || !remember.checked || scrollY < 100 || read<Record<string, unknown>>('settings').remember === false) return;
     const rect = prose.getBoundingClientRect();
     if (rect.bottom <= innerHeight + 12) {
