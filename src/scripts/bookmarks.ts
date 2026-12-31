@@ -23,22 +23,32 @@ export function initBookmarks() {
   let available = new Set<string>(), downloaded = new Map<string, number>();
   const pending = new Set<string>();
   let offlineLoaded = false;
+  let offlineRevision = 0;
+  let announcedCopy: string | undefined;
   const pathKey = (path: string) => new URL(path, location.origin).pathname;
-  function announce(message: string) {
+  function announce(message: string, copy?: string) {
+    announcedCopy = copy;
     status.hidden = false;
     status.textContent = message;
     if (!panel.open) toast(message);
   }
   async function syncOffline() {
-    if (!offlineAvailable()) { offlineLoaded = false; return; }
-    try {
-      const result = await offlineRequest('list');
+    const revision = ++offlineRevision;
+    const result = offlineAvailable() ? await offlineRequest('list').catch(() => undefined) : undefined;
+    // A delayed list must not overwrite a newer refresh or a completed download/removal.
+    if (revision !== offlineRevision) return;
+    offlineLoaded = !!result;
+    if (result) {
       available = new Set(result.available || []);
       downloaded = new Map((result.copies || []).map(copy => [copy.path, copy.external]));
-      offlineLoaded = true;
-      list.querySelectorAll<HTMLButtonElement>('.bookmark-download').forEach(renderOfflineButton);
-      if (hint) hint.hidden = !available.size;
-    } catch { offlineLoaded = false; }
+    }
+    // Keep the last known copies for deletion checks, but hide unverified availability.
+    if (announcedCopy && (!offlineLoaded || !downloaded.has(announcedCopy))) {
+      status.hidden = true;
+      announcedCopy = undefined;
+    }
+    list.querySelectorAll<HTMLButtonElement>('.bookmark-download').forEach(renderOfflineButton);
+    if (hint) hint.hidden = !offlineLoaded || !available.size;
   }
   function renderOfflineButton(button: HTMLButtonElement) {
     const path = button.dataset.path!;
@@ -52,7 +62,7 @@ export function initBookmarks() {
     button.setAttribute('aria-label', button.textContent + ' · ' + button.dataset.title);
     const state = button.parentElement?.querySelector<HTMLElement>('.bookmark-offline-state');
     if (state) {
-      state.hidden = !saved;
+      state.hidden = !offlineLoaded || !saved;
       state.textContent = downloaded.get(path) ? labels.offline_reading_partial : labels.offline_reading_saved;
     }
   }
@@ -64,9 +74,11 @@ export function initBookmarks() {
     renderOfflineButton(button);
     try {
       const result = await offlineRequest(deleting ? 'remove' : 'save', path);
+      offlineRevision++;
       if (deleting) downloaded.delete(path);
       else downloaded.set(path, result.external || 0);
-      announce(deleting ? labels.offline_reading_remove : result.external ? labels.offline_reading_partial : labels.offline_reading_saved);
+      if (deleting) announce(labels.offline_reading_remove);
+      else announce(result.external ? labels.offline_reading_partial : labels.offline_reading_saved, path);
     } catch { announce(deleting ? labels.offline_reading_delete_error : labels.offline_reading_error); }
     finally {
       pending.delete(path);
@@ -201,6 +213,12 @@ export function initBookmarks() {
   });
   panel.addEventListener('close', () => restoreDialogFocus(opener));
   window.addEventListener('pageshow', refresh);
+  // Offline copies are shared across tabs without changing the bookmark storage key.
+  const syncVisibleCopies = () => {
+    if (panel.open && hint && !document.hidden) void syncOffline();
+  };
+  document.addEventListener('visibilitychange', syncVisibleCopies);
+  window.addEventListener('online', syncVisibleCopies);
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (panel.open) refresh();
   });
