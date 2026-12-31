@@ -1,5 +1,6 @@
 import { searchMatches, matchPreview, normalize, type SearchItem } from '../lib/search';
 import { client } from './helpers';
+import { focusDialogTarget, isLegacyDialog } from './legacy-dialog';
 import { openDialog, closeDialog, restoreDialogFocus } from './dialogs';
 
 let disposeSearch: (() => void) | undefined;
@@ -148,7 +149,7 @@ export function initSearch() {
       if (current === generation) status.textContent = config.labels.error;
     }
   }
-  const open = (el: HTMLElement | null) => {
+  const open = (el: HTMLElement | null, restoring = false) => {
     trigger = el?.closest('dialog')
       ? [...document.querySelectorAll<HTMLElement>('.search-open')].find(
           (node) => node.getClientRects().length,
@@ -156,7 +157,7 @@ export function initSearch() {
       : el;
     openDialog(dialog);
     input.focus();
-    if (input.value.trim() && !list.childElementCount) {
+    if (!restoring && input.value.trim() && !list.childElementCount) {
       clearTimeout(timer);
       void run();
     }
@@ -171,16 +172,27 @@ export function initSearch() {
     selected = index;
     links.forEach((link, i) => link.classList.toggle('selected', i === selected));
   };
+  listen(list, 'focusin', (event) => {
+    const links = [...list.querySelectorAll<HTMLAnchorElement>('a')];
+    const index = links.indexOf(event.target as HTMLAnchorElement);
+    if (index >= 0 && index !== selected) selectResult(links, index);
+  });
   const closeButton = dialog.querySelector('.search-close');
   if (closeButton) listen(closeButton, 'click', () => closeDialog(dialog));
   listen(dialog, 'click', (e) => {
     if (e.target === dialog) closeDialog(dialog);
   });
+  // Legacy dialogs close synchronously on pagehide to unlock the body.
+  // Capture before that cleanup so it cannot discard a result's return state.
+  let leavingWithSearch = false;
+  listen(window, 'pagehide', () => {
+    leavingWithSearch = dialog.open && isLegacyDialog(dialog) && !dialog.dataset.closing;
+  }, true);
   listen(dialog, 'close', () => {
     generation++;
     const replaced = dialog.dataset.replaced === 'true';
     if (replaced) delete dialog.dataset.replaced;
-    remember();
+    if (!leavingWithSearch) remember();
     if (!replaced) restoreDialogFocus(trigger);
   });
   listen(list, 'click', (event) => {
@@ -236,12 +248,16 @@ export function initSearch() {
     }
     const links = [...list.querySelectorAll<HTMLAnchorElement>('a')];
     if (['ArrowDown', 'ArrowUp'].includes(e.key) && links.length) {
+      const focused = links.indexOf(e.target as HTMLAnchorElement);
+      if (focused < 0 && e.target !== input) return;
       e.preventDefault();
+      if (focused >= 0) selected = focused;
       if (selected === -1 && e.key === 'ArrowUp') selected = 0;
       selectResult(
         links,
         (selected + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length,
       );
+      if (focused >= 0) focusDialogTarget(links[selected]);
       links[selected].scrollIntoView({ block: 'nearest' });
     }
     if (e.key === 'Enter' && e.target === input && input.value.trim()) {
@@ -269,17 +285,21 @@ export function initSearch() {
   });
   listen(window, 'pageshow', (e) => {
     const event = e as PageTransitionEvent;
-    if (event.persisted) return;
+    const reopen = leavingWithSearch;
+    leavingWithSearch = false;
+    if (event.persisted && !reopen) return;
     const traversal = navigation
       ? navigation.activation?.navigationType === 'traverse'
       : (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)
           ?.type === 'back_forward' || performance.navigation?.type === 2;
-    if (!traversal) return;
+    if (!event.persisted && !traversal) return;
     const saved = snapshot();
     if (!saved?.query.trim() || dialog.open) return;
+    const reuse = event.persisted && input.value === saved.query && list.childElementCount > 0;
     input.value = saved.query;
-    open(document.querySelector<HTMLElement>('.search-open:not([hidden])'));
-    void run().then(() => {
+    open(document.querySelector<HTMLElement>('.search-open:not([hidden])'), true);
+    const ready = reuse ? Promise.resolve() : run();
+    void ready.then(() => {
       if (!dialog.open || input.value !== saved.query) return;
       resultsScroller().scrollTop = saved.scrollTop;
       const links = [...list.querySelectorAll<HTMLAnchorElement>('a')];
