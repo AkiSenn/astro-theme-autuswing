@@ -4,7 +4,8 @@ type Session = {
   dialog: HTMLDialogElement;
   host: HTMLDivElement;
   marker: Comment;
-  bodyStyle: string | null;
+  hadBodyStyle: boolean;
+  lockedStyles: [string, string, string][];
   x: number;
   y: number;
   hidden: [Element, string | null][];
@@ -70,7 +71,13 @@ export function showLegacyDialog(dialog: HTMLDialogElement, dismiss: () => void)
     dialog,
     host,
     marker,
-    bodyStyle: document.body.getAttribute('style'),
+    // Reader controls may update CSS variables while the body is fixed.
+    hadBodyStyle: document.body.hasAttribute('style'),
+    lockedStyles: ['position', 'top', 'left', 'width'].map((name) => [
+      name,
+      document.body.style.getPropertyValue(name),
+      document.body.style.getPropertyPriority(name),
+    ]),
     x: scrollX,
     y: scrollY,
     hidden: [],
@@ -128,8 +135,9 @@ export function closeLegacyDialog(dialog: HTMLDialogElement) {
     if (hidden === null) node.removeAttribute('aria-hidden');
     else node.setAttribute('aria-hidden', hidden);
   }
-  if (state.bodyStyle === null) document.body.removeAttribute('style');
-  else document.body.setAttribute('style', state.bodyStyle);
+  for (const [name, value, priority] of state.lockedStyles)
+    document.body.style.setProperty(name, value, priority);
+  if (!state.hadBodyStyle && !document.body.style.length) document.body.removeAttribute('style');
   delete document.documentElement.dataset.legacyModalOpen;
   window.visualViewport?.removeEventListener('resize', state.viewport);
   window.visualViewport?.removeEventListener('scroll', state.viewport);
