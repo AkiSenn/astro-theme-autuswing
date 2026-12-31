@@ -86,7 +86,7 @@ export function searchMatches(items: SearchItem[], query: string, limit = 30) {
   const words = queryTerms(query);
   if (!words.length) return [];
   const choices = words.map(alternatives);
-  const phrase = normalize(query).trim().replace(/\s+/g, ' ');
+  const phrase = words.join(' ');
   const results: Match[] = [];
   articles: for (const item of items) {
     const { title, tags, body, content, passages } = index(item);
@@ -111,7 +111,10 @@ export function searchMatches(items: SearchItem[], query: string, limit = 30) {
     const unique = [...new Set(terms)];
     let passage: Passage | undefined;
     let best = 0;
-    const whole = content.includes(phrase);
+    // The index inserts spaces between blocks. A phrase spanning two blocks
+    // must not disqualify a paragraph containing all the search terms.
+    const whole = content.includes(phrase) &&
+      (words.length === 1 || !passages.length || passages.some((part) => part.normal.includes(phrase)));
     for (const part of passages) {
       const text = part.normal;
       if (whole && !text.includes(phrase)) continue;
@@ -138,9 +141,14 @@ export function matchPreview(match: Match, length = 140) {
   const text = passage?.text || item.content;
   const content = passage?.normal || index(item).content;
   const size = Math.max(1, Math.floor(length));
+  // Preview the phrase that selected this paragraph, even if an earlier
+  // occurrence in reverse order would form a shorter window.
+  const phrase = terms.join(' ');
   const hits = closestHits(
     content,
-    terms.filter((term) => content.includes(term)),
+    passage && terms.length > 1 && content.includes(phrase)
+      ? [phrase]
+      : terms.filter((term) => content.includes(term)),
   );
   if (!hits) return (item.excerpt || text).slice(0, size);
   const { start: anchor, term: anchorTerm, width } = hits;
