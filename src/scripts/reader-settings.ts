@@ -220,6 +220,9 @@ export function initReaderSettings() {
     resume.querySelector('button')!.onclick = continueReading;
     resume.querySelectorAll('button')[1].onclick = () => {
       resume.hidden = true;
+      // A pending scroll timer or pagehide must not recreate the cleared position.
+      protecting = true;
+      intentY = undefined;
       updateHistory();
     };
   }
