@@ -99,7 +99,11 @@ export function initMedia() {
         await copy(code.textContent || '');
         toast(config.labels.copied);
       } catch {
-        toast(config.labels.shareError);
+        toast(
+          document.documentElement.lang.toLowerCase().startsWith('en')
+            ? 'Copy failed. Select the code and copy it manually.'
+            : '复制失败，请选中代码后手动复制。',
+        );
       }
     });
     actions.append(wrapButton, button);
