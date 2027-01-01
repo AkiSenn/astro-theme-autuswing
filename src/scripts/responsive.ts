@@ -256,6 +256,9 @@ export function initResponsive() {
     });
     dialog.querySelectorAll<HTMLAnchorElement>('.toc-link').forEach((link) =>
       listen(link, 'click', (event) => {
+        const click = event as MouseEvent;
+        if (click.defaultPrevented || click.button || click.metaKey || click.ctrlKey ||
+            click.shiftKey || click.altKey) return;
         let id: string;
         try {
           id = decodeURIComponent(link.hash.slice(1));
